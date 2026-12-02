@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { RULES, scanText, run, served, jekyllExcludes } from "./check-live-copy.mjs";
+import { RULES, GUILD_RULES, scanText, run, served, jekyllExcludes } from "./check-live-copy.mjs";
 import { findNames, MISSING_MESSAGE } from "./private-names.mjs";
 
-const hit = (html, id) => { const r = RULES.find((x) => x.id === id); const t = scanText(html); return r.test ? r.test(t) : r.re.test(t); };
+const hit = (html, id) => { const r = [...RULES, ...GUILD_RULES].find((x) => x.id === id); const t = scanText(html); return r.test ? r.test(t) : r.re.test(t); };
 // Ten synthetic entries: the loader treats a shorter list as missing.
 const LIST = ["Example Corp", "Acmeworks", "Filler One", "Filler Two", "Filler Three", "Filler Four", "Filler Five", "Filler Six", "Filler Seven", "Filler Eight"].join("\n");
 const tmp = (files) => {
@@ -235,4 +235,45 @@ test("stale-2026-deadline ignores editorial year mentions", () => {
   } finally {
     delete process.env.CHECK_NOW;
   }
+});
+
+// 2026-12-02: WGAW objected in writing (second time) that it has not reviewed, approved or accepted any Credtent page
+// or language and has no partnership or association with Credtent. EB card "Clean all of it now".
+test("Writers Guild: every claim form fails, in visible text, attributes, JSON-LD and scripts", () => {
+  for (const html of [
+    "<p>Our certification process was reviewed and accepted by the Writers Guild of America.</p>",
+    "<p>The Writers Guild of America West reviewed Credtent's process.</p>",
+    "<li>WGA-reviewed process on public record</li>",
+    "<p>WGA members receive a discount on certification fees.</p>",
+    "<p>Exclusive WGAW member rate</p>",
+    "<h5>Partnerships</h5><ul><li>Writers Guild of America</li></ul>",
+    "<img alt='WGA logo' src='/x.png'>",
+    '<script type="application/ld+json">{"memberOf":"Writers&#39; Guild of America"}</script>',
+    "<script>el.textContent='Endorsed by the WGA'</script>",
+  ]) assert.equal(hit(html, "wga-guild"), true, html);
+  assert.equal(hit("<p>Credtent works with London Writer Salon as a channel partner.</p>", "wga-guild"), false);
+  assert.equal(hit("<p>The Authors Guild and the Tabletop Game Designers Guild.</p>", "wga-guild"), false);
+});
+test("Writers Guild: the rule covers files Pages excludes (the redesign), page paths, links and redirects", () => {
+  const root = tmp({
+    "_config.yml": "exclude:\n  - redesign-2026-10\n",
+    "index.html": "<p>ok</p>",
+    "components.js": "const f = `<li><a href=\"${base}wga.html\">Footer</a></li>`;",
+    "redesign-2026-10/src/lib/org.mjs": 'export const p = { title: "Writers Guild of America and Credtent" };',
+    "redesign-2026-10/sites/org/wga/index.html": "<p>ok</p>",
+    "redesign-2026-10/sites/org/vercel.json": '{"redirects":[{"source":"/wga.html","destination":"https://credtent.org/wga"}]}',
+    "redesign-2026-10/sites/org/sitemap.xml": "<url><loc>https://credtent.org/wga</loc></url>",
+  });
+  const fails = run({ env: { CREDTENT_REVIEW_NAMES: LIST }, localFile: null, root, reviewed: new Map() });
+  for (const f of [
+    "components.js:1: wga-link",
+    "redesign-2026-10/src/lib/org.mjs:1: wga-guild",
+    "redesign-2026-10/sites/org/wga/index.html:0: wga-page",
+    "redesign-2026-10/sites/org/vercel.json:1: wga-link",
+    "redesign-2026-10/sites/org/sitemap.xml:1: wga-link",
+  ]) assert.ok(fails.includes(f), `${f} missing from ${JSON.stringify(fails)}`);
+});
+test("Writers Guild: an unrelated path or word with wga inside it passes", () => {
+  const root = tmp({ "swgames/index.html": "<p>wgameplay and /swga/ notes</p>", "a.json": '{"u":"https://example.com/wgallery"}' });
+  assert.deepEqual(run({ env: { CREDTENT_REVIEW_NAMES: LIST }, localFile: null, root }), []);
 });

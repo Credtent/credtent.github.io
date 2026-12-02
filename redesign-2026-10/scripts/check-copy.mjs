@@ -8,13 +8,22 @@ const exts = new Set([".html", ".css", ".js", ".mjs", ".svg", ".txt", ".xml", ".
 
 const audience = "creat" + "ors?";
 const specName = "c" + "2pa";
+const guildWord = ["W", "GA"].join("");
+const guildSlug = guildWord.toLowerCase();
+const guildPage = new RegExp("(^|\\/)" + guildSlug + "(\\.html?|\\/|$)", "i");
 const patterns = [
   { name: "audience-word", re: new RegExp("\\b" + audience + "\\b", "i") },
   { name: "locked-spec", re: new RegExp("\\b" + specName + "\\b", "i") },
   { name: "retired-illustration", re: /bridge-illustration/i },
   { name: "address-placeholder", re: /Street address TBC/i },
   { name: "dropped-face", re: /IBM Plex|Playfair Display|Nunito Sans|--font-mono/i },
-  { name: "advisory-council", re: /Advisory Council/i }
+  { name: "advisory-council", re: /Advisory Council/i },
+  // Writers Guild (EB card 2026-12-02): the Guild has not reviewed, approved or accepted any Credtent page or language
+  // and has no partnership or association with Credtent. No Guild name, claim, member offer, logo, page, link or
+  // redirect. Mirrors GUILD_RULES in .github/scripts/check-live-copy.mjs, which CI runs over this folder too. The
+  // patterns are assembled from pieces so this file does not trip that gate.
+  { name: "guild-name", re: new RegExp("Writers[\\u0027\\u2019]?\\s+Guild\\s+(of\\s+America|West)|\\b" + guildWord + "(\\s*-?\\s*W(est)?)?\\b", "i") },
+  { name: "guild-link", re: new RegExp("\\/" + guildSlug + "(\\.html?)?(?![\\w.-])|[}\\u0022\\u0027\\u0060]" + guildSlug + "\\.html?\\b", "i") }
 ];
 
 function walk(dir, out = []) {
@@ -30,6 +39,11 @@ function walk(dir, out = []) {
 }
 
 const failures = [];
+// A Guild page in the generated output fails whatever its content.
+for (const file of walk(path.join(root, "sites"))) {
+  const rel = path.relative(path.join(root, "sites"), file).split(path.sep).join("/");
+  if (guildPage.test(rel)) failures.push(`sites/${rel} [guild-page]`);
+}
 for (const file of roots.flatMap((dir) => walk(dir))) {
   const text = fs.readFileSync(file, "utf8");
   const lines = text.split(/\n/);
