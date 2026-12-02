@@ -222,7 +222,6 @@ function rewriteLinks(html, origin) {
     [/href="(?:\.\.\/|\.\/|\/)*badge-builder(?:\.html)?"/g, 'href="https://credtent.org/badge-builder"'],
     [/href="(?:\.\.\/|\.\/|\/)*badges\/?"/g, 'href="https://credtent.org/badges/"'],
     [/href="(?:\.\.\/|\.\/|\/)*blog(?:\.html)?"/g, 'href="https://credtent.org/blog"'],
-    [/href="(?:\.\.\/|\.\/|\/)*wga(?:\.html)?"/g, 'href="https://credtent.org/wga"'],
     [/href="(?:\.\.\/|\.\/|\/)*lws(?:\.html)?"/g, 'href="https://credtent.org/lws"']
   ];
   let out = rules.reduce((acc, [re, to]) => acc.replace(re, to), html);
@@ -407,7 +406,6 @@ function vercel(site) {
     redirectRule("/terms-of-service.html", "https://credtent.org/terms-of-service", 301),
     redirectRule("/opt-out.html", "https://credtent.org/opt-out", 301),
     redirectRule("/blog.html", "https://credtent.org/blog", 301),
-    redirectRule("/wga.html", "https://credtent.org/wga", 301),
     redirectRule("/badge-builder.html", "https://credtent.org/badge-builder", 301),
     redirectRule("/lws.html", "https://credtent.org/lws", 301),
     redirectRule("/standards.html", "https://credtent.org/standards", 301),

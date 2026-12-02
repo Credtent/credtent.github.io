@@ -205,11 +205,6 @@
       "statusCode": 301
     },
     {
-      "source": "/wga.html",
-      "destination": "https://credtent.org/wga",
-      "statusCode": 301
-    },
-    {
       "source": "/badge-builder.html",
       "destination": "https://credtent.org/badge-builder",
       "statusCode": 301

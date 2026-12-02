@@ -138,8 +138,9 @@ for (const [origin, dir] of Object.entries(sites)) {
   ]) {
     if (locs.some((loc) => loc.endsWith(hidden))) fail(`${origin} sitemap lists coming-soon URL ${hidden}`);
   }
-  if (origin.endsWith(".org") && locs.length !== 24) {
-    fail(`${origin} sitemap has ${locs.length} URLs, expected 24 after dropping parked and coming-soon pages`);
+  // 23 since 2026-12-02: the WGA page was taken down (EB card), which removed one URL.
+  if (origin.endsWith(".org") && locs.length !== 23) {
+    fail(`${origin} sitemap has ${locs.length} URLs, expected 23 after dropping parked and coming-soon pages`);
   }
   for (const loc of locs) {
     const url = new URL(loc);

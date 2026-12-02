@@ -75,8 +75,8 @@ export const RULES = [
     text.split(/(?<=[.?!])\s+/).some((x) => /\bevery deal\b[^.<]{0,60}\b85\s?%/i.test(x) && !/standard terms/i.test(x)) },
   // Ported from the new-sites launch gate so both gates agree (claims removed in #23).
   { id: "every-contract-split", re: /written into every|whatever the deal size|built in, not aspirational/i },
-  // 2026-12-02: WGAW has not reviewed, approved or accepted anything. No endorsement, review or association claim.
-  { id: "wga-endorsement-claim", re: /reviewed and accepted by the Writers Guild|Writers Guild of America reviewed|WGA-reviewed|accepted by the Writers Guild/i },
+  // 2026-12-02: the Writers Guild rules (wga-guild, wga-link, wga-page) live in GUILD_RULES below and read every
+  // published file, not only what Pages serves. They replace the narrower wga-endorsement-claim rule.
   { id: "wga-discount-widened", re: /WGA members receive a discount|discount on certification fees|^WGA members:/i },
   { id: "lowercase-brand", re: /(^|[\s(,;:])credtent(?![.\-@/\w])/ },
   // Third review round (2026-11-01): 85% only with Credtent's standard terms in the same sentence; audits are an
@@ -99,6 +99,21 @@ export const RULES = [
   { id: "stale-2027-tabletop-date", test: (text) => checkNow() >= STALE_FROM_2028 && STALE_2027_COPY.test(text) }
 ];
 const ruleHit = (r, text) => (r.test ? r.test(text) : r.re.test(text));
+
+// Writers Guild (EB card 2026-12-02, "Clean all of it now"). WGAW has stated in writing twice (2025-12-10 and
+// 2026-12-02) that it has not reviewed, approved or accepted any Credtent page or language and has no partnership or
+// association with Credtent. No published copy names or implies the Guild: no review, acceptance, approval,
+// endorsement, partnership, association or affiliation claim, no Associations or Partnerships listing, no member offer,
+// price, discount or exclusive benefit, no logo, no "WGA-reviewed" phrasing, and no WGA page, link or redirect.
+// These rules read every published file, including what _config.yml excludes from Pages (the redesign source and
+// its generated sites, which the S3 sync publishes and the Vercel previews are built from). A neutral mention in
+// the future needs EB's review and a change here first.
+export const GUILD_RULES = [
+  { id: "wga-guild", re: /Writers['’]?\s+Guild\s+of\s+America|Writers['’]?\s+Guild\s+West|\bWGA\s*-?\s*W(?:est)?\b|\bWGA\b/i },
+  // Links, redirects and sitemap entries to a WGA page, read in the raw file (hrefs are not claim text).
+  { id: "wga-link", raw: true, re: /\/wga(?:\.html?)?(?![\w.-])|[}"'`]wga\.html?\b/i }
+];
+export const WGA_PAGE = /(^|\/)wga(\.html?|\/|$)/i;
 
 // Entities, compatibility forms (fullwidth digits and signs) and invisible format characters. Dashes are kept,
 // so the em-dash rule still sees them.
@@ -244,6 +259,7 @@ export function run({ env = process.env, localFile = LOCAL_FILE, root = ROOT, re
   const claimSet = new Set(served(root));
   for (const rel of served(root, { forNames: true })) {
     if (!names.missing && findNames(rel, [rel, `root/${rel}`], names).length) fails.push(`${rel}:0: private-name-in-path`);
+    if (WGA_PAGE.test(rel)) fails.push(`${rel}:0: wga-page`);
     const buf = fs.readFileSync(path.join(root, rel));
     if (isBinary(rel, buf)) {
       // Text runs inside a binary (PDF text, XMP and EXIF in images) are published too. Entries shorter than five
@@ -268,6 +284,9 @@ export function run({ env = process.env, localFile = LOCAL_FILE, root = ROOT, re
     // Pages-served html, js and mjs are checked; for files only the S3 sync publishes, html and js (a build script's
     // .mjs is not loaded by any page).
     if ((claimSet.has(rel) ? /\.(html?|js|mjs)$/i : /\.(html?|js)$/i).test(rel) && RENDER_TIME.test(raw) && reviewed.get(rel) !== sha256(buf)) fails.push(`${rel}:0: render-time-text-needs-review`);
+    // Writers Guild rules: every published text file, exempt and Pages-excluded files included.
+    const guildText = claimText(rel, raw);
+    for (const r of GUILD_RULES) if (ruleHit(r, r.raw ? raw : guildText)) fails.push(`${rel}:${lineOf(raw, r)}: ${r.id}`);
     if (EXEMPT.has(rel)) {
       if (sha256(buf) !== EXEMPT.get(rel)) fails.push(`${rel}:0: exempt-page-changed (re-review, then update its pin)`);
       continue;
