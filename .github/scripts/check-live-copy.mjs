@@ -75,6 +75,8 @@ export const RULES = [
     text.split(/(?<=[.?!])\s+/).some((x) => /\bevery deal\b[^.<]{0,60}\b85\s?%/i.test(x) && !/standard terms/i.test(x)) },
   // Ported from the new-sites launch gate so both gates agree (claims removed in #23).
   { id: "every-contract-split", re: /written into every|whatever the deal size|built in, not aspirational/i },
+  // 2026-12-02: WGAW has not reviewed, approved or accepted anything. No endorsement, review or association claim.
+  { id: "wga-endorsement-claim", re: /reviewed and accepted by the Writers Guild|Writers Guild of America reviewed|WGA-reviewed|accepted by the Writers Guild/i },
   { id: "wga-discount-widened", re: /WGA members receive a discount|discount on certification fees|^WGA members:/i },
   { id: "lowercase-brand", re: /(^|[\s(,;:])credtent(?![.\-@/\w])/ },
   // Third review round (2026-11-01): 85% only with Credtent's standard terms in the same sentence; audits are an
