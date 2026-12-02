@@ -445,27 +445,6 @@ export function orgPages(images) {
       </div></section>`
     },
     {
-      path: "/wga",
-      title: "Writers Guild of America and Credtent",
-      description: "Screenplay certification reviewed and accepted by the Writers Guild of America. Member pricing on this preview is unconfirmed.",
-      eyebrow: "Writers Guild of America",
-      h1: "Certified Human Composed for screenwriters.",
-      capsule: "The Writers Guild of America reviewed Credtent's screenplay certification process and accepted it. The badge is a record of review, not a promise about copyright registration.",
-      crumbs: [{ name: "WGA", href: "https://credtent.org/wga" }],
-      faq: [
-        { q: "Is this called a partnership?", a: "No. The accurate public line is that the Guild reviewed the process and accepted it." },
-        { q: "What does it cost?", a: "The previous public page showed a member price and a regular price. Both are unconfirmed on this preview, so the numbers are omitted until Eric confirms them." }
-      ],
-      main: `<section class="section section-white"><div class="wrap prose">
-        <img src="/badges/human-composed-creation-badge.svg" width="160" height="160" alt="Certified Human Composed badge">
-        <p>Submit a screenplay and a short authorship survey. Analysis runs in a closed environment and the work is not used for training. A professional auditor reviews the record and can issue a Certified Human Composed badge.</p>
-        <p>The badge is meant for end-credit treatment and a documentation packet. It does not guarantee a copyright registration.</p>
-        <p>Member and regular prices are not published on this page.</p>
-        <!-- TODO(Eric): confirm WGA member and regular prices before publishing either number. -->
-        <div class="btn-row"><a class="btn" href="https://registry.credtent.org/auth/sign-in?next=/script-ai-analyzer">Continue to the registry</a></div>
-      </div></section>`
-    },
-    {
       path: "/guides/",
       trailingSlash: true,
       title: "Guides | Credtent",
