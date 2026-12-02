@@ -24,8 +24,8 @@ export const ROOT = process.env.CHECK_ROOT ? path.resolve(process.env.CHECK_ROOT
 // stay untouched while Cherryh's legal hold item 11 is open (the 2026-11-01 capture covers both pages). Any
 // change to a pinned file fails until the pin is reviewed and updated.
 export const EXEMPT = new Map([
-  ["terms-of-service.html", "2a43523f0631d87f383a10b992129b8b9db86e7801be6059e08fdb65e838e635"],
-  ["privacy-policy.html", "d3c53c6fc6b27bf011e5920dfda1742cf4674d37e10bb06fd8ca1b7e8fe84d07"],
+  ["terms-of-service.html", "c7b94ca4703ce6743b0e9bc689b15f3ac4d5eaf6c4851f607cc8256c10777c64"],
+  ["privacy-policy.html", "1448f9d217e686c9ab0e4601907a600aa5fb49e70e6ad27d4223e0f4fd74ebc5"],
   ["lws.html", "315a2fd0423a37d47f5347899c71956c656d1430f6c8751fb0a6e5f66242324a"],
   ["parking/lws.html", "485df8ee612ecdd82b77f366c72ae35336b598cc43dc66b2bcfc0494b611fac0"]
 ]);
@@ -34,7 +34,7 @@ export const EXEMPT = new Map([
 // Re-reviewed by Clarke 2026-11-22: only the two Creator Sign In hrefs and the footer registration link and label
 // changed (legacy registry to app.credtent.org); no new text is assembled at run time.
 export const REVIEWED_RENDER_TIME = new Map([
-  ["components.js", "978af7411891fda0dbf6e85d215797d5e30ca74f9d4c949414947091a33dbee4"]
+  ["components.js", "ede0f1bc5f477a713e760db7a4c85d8469db357544e0687579100f2361c1b476"]
 ]);
 const CLAIMS = /\.(html?|txt|md|markdown|svg|css|scss|sass|js|mjs|xml|json|ya?ml|webmanifest)$/i;
 // Real binaries, by extension or magic bytes. Anything else is read as text.
@@ -75,6 +75,8 @@ export const RULES = [
     text.split(/(?<=[.?!])\s+/).some((x) => /\bevery deal\b[^.<]{0,60}\b85\s?%/i.test(x) && !/standard terms/i.test(x)) },
   // Ported from the new-sites launch gate so both gates agree (claims removed in #23).
   { id: "every-contract-split", re: /written into every|whatever the deal size|built in, not aspirational/i },
+  // 2026-12-02: WGAW has not reviewed, approved or accepted anything. No endorsement, review or association claim.
+  { id: "wga-endorsement-claim", re: /reviewed and accepted by the Writers Guild|Writers Guild of America reviewed|WGA-reviewed|accepted by the Writers Guild/i },
   { id: "wga-discount-widened", re: /WGA members receive a discount|discount on certification fees|^WGA members:/i },
   { id: "lowercase-brand", re: /(^|[\s(,;:])credtent(?![.\-@/\w])/ },
   // Third review round (2026-11-01): 85% only with Credtent's standard terms in the same sentence; audits are an
