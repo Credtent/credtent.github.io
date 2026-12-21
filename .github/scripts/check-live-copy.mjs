@@ -102,6 +102,10 @@ export const RULES = [
   { id: "stale-2027-tabletop-date", test: (text) => checkNow() >= STALE_FROM_2028 && STALE_2027_COPY.test(text) }
 ];
 const ruleHit = (r, text) => (r.test ? r.test(text) : r.re.test(text));
+// registry.credtent.org and badges.credtent.org were shut down 2026-12-16 (EB card 2026-12-21). Any served page,
+// script or text that points at either host fails, links and script URLs included (the claim rules skip href
+// values, so this reads the raw text). The exempt legal pages are not checked here; their pins already hold them.
+export const LEGACY_HOST = /\b(?:registry|badges)\.credtent\.org\b/i;
 
 // Entities, compatibility forms (fullwidth digits and signs) and invisible format characters. Dashes are kept,
 // so the em-dash rule still sees them.
@@ -276,6 +280,8 @@ export function run({ env = process.env, localFile = LOCAL_FILE, root = ROOT, re
       continue;
     }
     if (!claimSet.has(rel) || !CLAIMS.test(rel)) continue;
+    const legacy = raw.split("\n").findIndex((l) => LEGACY_HOST.test(decode(unescapeText(l))));
+    if (legacy >= 0) fails.push(`${rel}:${legacy + 1}: legacy-host-link`);
     const text = claimText(rel, raw);
     for (const r of RULES) if (ruleHit(r, text)) fails.push(`${rel}:${lineOf(raw, r)}: ${r.id}`);
     if (/\.html?$/i.test(rel) && /"price"\s*:\s*"?249"?\b/.test(raw)) fails.push(`${rel}:0: superseded-249`);
