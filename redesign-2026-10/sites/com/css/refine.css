@@ -542,7 +542,7 @@ main > .wrap:first-child h1 { max-width: 22ch; }
 .wrap.prose { max-width: var(--wrap); }
 .wrap.prose > * { max-width: 760px; }
 .wrap.prose > .table-wrap, .wrap.prose > .guide-table-wrap, .wrap.prose > .btn-row, .wrap.prose > .faq-list { max-width: none; }
-.prose .price-stack { text-align: left; } /* the WGA price sat right-aligned inside a left column */
+.prose .price-stack { text-align: left; } /* a price stack sat right-aligned inside a left column */
 /* A section that holds a single short paragraph (the FAQ intro) does not need a full section of padding */
 main > section.section:has(> .wrap.prose > p:only-child) { padding-top: 28px; padding-bottom: 8px; }
 

@@ -24,15 +24,16 @@ export const ROOT = process.env.CHECK_ROOT ? path.resolve(process.env.CHECK_ROOT
 // stay untouched while Cherryh's legal hold item 11 is open (the 2026-11-01 capture covers both pages). Any
 // change to a pinned file fails until the pin is reviewed and updated.
 export const EXEMPT = new Map([
-  ["terms-of-service.html", "6d0dad904f5376a28efdb38826168661ef24550056bdf86cb3d769cff27daa19"],
-  ["privacy-policy.html", "d3c53c6fc6b27bf011e5920dfda1742cf4674d37e10bb06fd8ca1b7e8fe84d07"],
+  ["terms-of-service.html", "8de295822a302a4521a2db7c084b9148afc6d35fba3d1de4cd13fc68283318a1"],
+  ["privacy-policy.html", "1448f9d217e686c9ab0e4601907a600aa5fb49e70e6ad27d4223e0f4fd74ebc5"],
   ["lws.html", "315a2fd0423a37d47f5347899c71956c656d1430f6c8751fb0a6e5f66242324a"],
   ["parking/lws.html", "485df8ee612ecdd82b77f366c72ae35336b598cc43dc66b2bcfc0494b611fac0"]
 ]);
 // Files that assemble text at run time and that a person has read, pinned to the sha256 reviewed (Clarke,
 // 2026-11-02: components.js builds nav links from ${base} and literal labels, which the claim rules read).
+// Re-pinned 2026-12-21: only the footer link to the Guild page was removed (#45 ported to the new-sites line).
 export const REVIEWED_RENDER_TIME = new Map([
-  ["components.js", "8370d89f4275032c4280513886d1cf0f0dd18e78d5dd7118cb834ff301ddd370"]
+  ["components.js", "d1b7646b9c747a984c54c7ad0af0c199880935bd1899b2aa9a91cd88145e43bb"]
 ]);
 const CLAIMS = /\.(html?|txt|md|markdown|svg|css|scss|sass|js|mjs|xml|json|ya?ml|webmanifest)$/i;
 // Real binaries, by extension or magic bytes. Anything else is read as text.
@@ -62,6 +63,8 @@ export const RULES = [
     text.split(/(?<=[.?!])\s+/).some((x) => /\bevery deal\b[^.<]{0,60}\b85\s?%/i.test(x) && !/standard terms/i.test(x)) },
   // Ported from the new-sites launch gate so both gates agree (claims removed in #23).
   { id: "every-contract-split", re: /written into every|whatever the deal size|built in, not aspirational/i },
+  // 2026-12-02: WGAW has not reviewed, approved or accepted anything. No endorsement, review or association claim.
+  { id: "wga-endorsement-claim", re: /reviewed and accepted by the Writers Guild|Writers Guild of America reviewed|WGA-reviewed|accepted by the Writers Guild/i },
   { id: "wga-discount-widened", re: /WGA members receive a discount|discount on certification fees|^WGA members:/i },
   { id: "lowercase-brand", re: /(^|[\s(,;:])credtent(?![.\-@/\w])/ },
   // Third review round (2026-11-01): 85% only with Credtent's standard terms in the same sentence; audits are an

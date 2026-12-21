@@ -9,6 +9,9 @@ const roots = [path.join(root, "src"), path.join(root, "sites")];
 
 const audience = "creat" + "ors?";
 const specName = "c" + "2pa";
+const guildWord = ["W", "GA"].join("");
+const guildSlug = guildWord.toLowerCase();
+const guildPage = new RegExp("(^|\\/)" + guildSlug + "(\\.html?|\\/|$)", "i");
 const patterns = [
   { name: "audience-word", re: new RegExp("\\b" + audience + "\\b", "i") },
   { name: "locked-spec", re: new RegExp("\\b" + specName + "\\b", "i") },
@@ -25,7 +28,13 @@ const patterns = [
   { name: "round-the-clock", re: /24\/7|around-the-clock/i },
   { name: "compliance-monitoring", re: /compliance\s+monitoring|track(s|ing)?\s+compliance/i },
   { name: "bylaw-claim", re: /bylaw|acquisition-proof/i },
-  { name: "product-name", re: /Credtent Aegis/i }
+  { name: "product-name", re: /Credtent Aegis/i },
+  // The Guild, LD-077 (EB 2026-12-02 and 2026-12-03): it has not reviewed, approved or accepted any Credtent
+  // page or language and has no partnership or association with Credtent. No Guild name, claim, member offer, logo,
+  // page, link, redirect or sitemap entry, in source or built output. Same rules as PR #46 for main; check-launch
+  // carries the live gate's #45 claim rule. The patterns are assembled from pieces so this file names no Guild.
+  { name: "guild-name", re: new RegExp("Writers[\\u0027\\u2019]?\\s+Guild|\\b" + guildWord + "(W|\\s*-?\\s*West)?\\b", "i") },
+  { name: "guild-link", re: new RegExp("\\/" + guildSlug + "(\\.html?)?(?![\\w.-])|[}\\u0022\\u0027\\u0060]" + guildSlug + "\\.html?\\b", "i") }
 ];
 
 // Claims removed on Vonnegut's 2026-11-10 review (EB card "Apply", 2026-11-10). They are checked on the built
@@ -56,6 +65,11 @@ function walk(dir, out = []) {
 }
 
 const failures = [];
+// A Guild page in the generated output fails whatever its content (LD-077).
+for (const file of walk(path.join(root, "sites"))) {
+  const rel = path.relative(path.join(root, "sites"), file).split(path.sep).join("/");
+  if (guildPage.test(rel)) failures.push(`sites/${rel} [guild-page]`);
+}
 // Every non-binary file is text to check, whatever its extension (Vercel serves them all). Read once, as a browser would.
 const texts = new Map();
 for (const file of roots.flatMap((dir) => walk(dir))) {

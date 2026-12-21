@@ -6,6 +6,9 @@ import { termsGuard } from "../src/lib/terms.mjs";
 import { findNames } from "./private-names.mjs";
 
 const hits = (html, id) => BANNED.find((b) => b.id === id).re.test(scanText(html));
+// Guild fixtures are assembled from pieces so this file, which the S3 sync publishes, carries no Guild text (LD-077).
+const G = ["W", "GA"].join("");
+const WG = ["Writers", "Guild"].join(" ");
 
 test("an entity-encoded em dash is caught", () => assert.ok(hits("<p>a &mdash; b</p>", "em-dash")));
 test("a free-forever promise hidden by &nbsp; is caught", () => assert.ok(hits("<p>free&nbsp;forever</p>", "free-forever-promise")));
@@ -16,15 +19,39 @@ test("85% of every deal is caught, standard-terms wording passes", () => {
   assert.ok(!hits("<p>Under Credtent's standard terms, content partners keep 85% of each licensing deal.</p>", "85-every-deal"));
 });
 test("a claim rule does not run across two cards", () => {
-  assert.ok(hits("<p>WGA partner program</p>", "wga-partner"));
-  assert.ok(!hits("<div><h3>WGA</h3></div><div><p>partner program</p></div>", "wga-partner"));
+  assert.ok(hits("<p>" + G + " partner program</p>", "wga-partner"));
+  assert.ok(!hits("<div><h3>" + G + "</h3></div><div><p>partner program</p></div>", "wga-partner"));
 });
 test("LD-072 (2026-11-17): the hidden-49-premium rule is retired and the US$49 auditing line passes", () => {
   assert.ok(!BANNED.some((b) => b.id === "hidden-49-premium"));
   const text = scanText("<p>Auditing is Opt-Out Premium, US$49 a year for an individual or from US$299 a year for an organization.</p>");
   assert.ok(BANNED.every((b) => (b.re ? !b.re.test(text) : !b.test(text))));
 });
-test("the widened WGA discount is caught", () => assert.ok(hits("<p>WGA members receive a discount on certification fees.</p>", "wga-discount-widened")));
+test("the widened Guild discount is caught", () => assert.ok(hits("<p>" + G + " members receive a discount on certification fees.</p>", "wga-discount-widened")));
+// LD-077 (EB 2026-12-02 and 2026-12-03): no Guild review, acceptance or endorsement claim (the live-copy
+// gate's #45 rule), and no Guild reference of any kind on the new sites or the live root pages they scan.
+test("LD-077: the live gate's Guild endorsement claim is caught", () => {
+  assert.ok(hits("<p>Our screenplay certification process was reviewed and accepted by the " + WG + " of America.</p>", "wga-endorsement-claim"));
+  assert.ok(hits("<li>" + G + "-reviewed process on public record</li>", "wga-endorsement-claim"));
+  assert.ok(hits('<meta name="description" content="The ' + WG + ' of America reviewed the process.">', "wga-endorsement-claim"));
+});
+test("LD-077: any Guild reference is caught, in text, attributes and JSON-LD", () => {
+  assert.ok(hits("<h2>" + G + " West member offer: 50% off.</h2>", "guild-reference"));
+  assert.ok(hits("<p>Members of the " + WG + " of America West</p>", "guild-reference"));
+  assert.ok(hits("<p>The " + WG.replace(" ", "&#39; ") + "</p>", "guild-reference"));
+  assert.ok(hits("<p>" + G + "W members</p>", "guild-reference"));
+  assert.ok(hits('<img alt="' + WG + ' logo">', "guild-reference"));
+  assert.ok(hits('<script type="application/ld+json">{"name":"' + G + '"}</script>', "guild-reference"));
+});
+test("LD-077: other guilds and the generic word pass", () => {
+  for (const html of ["<td>Authors Guild Human Authored Certification</td>", "<p>the Tabletop Game Designers Guild</p>", "<p class=\"kicker\">For guilds, publishers, and studios</p>"]) {
+    assert.ok(!hits(html, "guild-reference"), html);
+  }
+});
+test("LD-077: the Guild rule also runs on the live root pages", () => {
+  assert.ok(!BANNED.find((b) => b.id === "guild-reference").siteOnly);
+  assert.ok(!BANNED.find((b) => b.id === "wga-endorsement-claim").siteOnly);
+});
 test("upcoming terms and /lws stay noindex in production", () => {
   assert.ok(staysNoindex("terms-of-service/upcoming/index.html"));
   assert.ok(staysNoindex("lws/index.html"));

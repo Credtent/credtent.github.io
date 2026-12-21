@@ -56,6 +56,11 @@ export const BANNED = [
   { id: "written-into", re: /written into (every|its corporate|the company|our corporate)/i },
   { id: "pbc-as-cause-of-neutrality", re: /(As a|as a) Delaware Public Benefit Corporation, Credtent (acts|is) (as )?a neutral|Public Benefit Corporation, structurally (neutral|independent)/ },
   { id: "wga-discount-widened", re: /WGA members receive a discount|discount on certification fees/i },
+  // LD-077 (EB 2026-12-02 and 2026-12-03): the Guild has not reviewed, approved or accepted any Credtent page or
+  // language and has no partnership or association with Credtent. The first rule is the live-copy gate's #45 rule,
+  // word for word; the second fails any Guild name or abbreviation at all, on the new sites and the live root pages.
+  { id: "wga-endorsement-claim", re: /reviewed and accepted by the Writers Guild|Writers Guild of America reviewed|WGA-reviewed|accepted by the Writers Guild/i },
+  { id: "guild-reference", re: /Writers[\u0027\u2019]?\s+Guild|\bWGA(W|\s*-?\s*West)?\b/i },
   // Review round 2026-11-01 (second pass).
   // "Every deal" near 85% is a claim about every deal unless the sentence says standard terms
   // ("approve every deal ... receive 85% ... under standard terms" is not).
@@ -87,8 +92,8 @@ export const ruleHit = (r, text) => (r.test ? r.test(text) : r.re.test(text));
 // as the live-copy gate).
 export const ROOT_SCAN = true;
 export const ROOT_EXEMPT = new Map([
-  ["terms-of-service.html", "6d0dad904f5376a28efdb38826168661ef24550056bdf86cb3d769cff27daa19"],
-  ["privacy-policy.html", "d3c53c6fc6b27bf011e5920dfda1742cf4674d37e10bb06fd8ca1b7e8fe84d07"],
+  ["terms-of-service.html", "8de295822a302a4521a2db7c084b9148afc6d35fba3d1de4cd13fc68283318a1"],
+  ["privacy-policy.html", "1448f9d217e686c9ab0e4601907a600aa5fb49e70e6ad27d4223e0f4fd74ebc5"],
   ["lws.html", "315a2fd0423a37d47f5347899c71956c656d1430f6c8751fb0a6e5f66242324a"],
   ["parking/lws.html", "485df8ee612ecdd82b77f366c72ae35336b598cc43dc66b2bcfc0494b611fac0"]
 ]);

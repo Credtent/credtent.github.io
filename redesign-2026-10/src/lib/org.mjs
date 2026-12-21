@@ -499,59 +499,6 @@ export function orgPages(images) {
       </div></section>`
     },
     {
-      path: "/wga",
-      title: "Screenplay certification and the WGA West member offer",
-      description: "Credtent's screenplay certification process was reviewed by the Writers Guild of America and accepted. Certification is US$300 per screenplay, with 50% off for WGA West members who register through the WGA.",
-      eyebrow: "Screenplay certification",
-      h1: "Certified Human Composed for screenwriters.",
-      capsule: "The Writers Guild of America reviewed Credtent's screenplay certification process and accepted it. The badge is a record of review, not a promise about copyright registration.",
-      crumbs: [{ name: "WGA", href: "https://credtent.org/wga" }],
-      faq: [
-        { q: "What is Credtent's relationship with the WGA?", a: "The WGA reviewed Credtent's screenplay certification process and it has been accepted. Members of the Writers Guild of America West who register through the WGA currently receive 50% off." },
-        { q: "What does it cost?", a: "Certification is US$300 per screenplay, and members of the Writers Guild of America West who register through the WGA currently receive 50% off. Each certification includes review by a professional auditor, a badge and credit line you may ask a production to include, and free Creative Origin badge access." },
-        { q: "Is my screenplay used for AI training?", a: "No. Credtent does not use your screenplay to train AI models." }
-      ],
-      main: `<section class="section section-white"><div class="wrap split">
-        <div class="prose">
-          <img src="/badges/human-composed-creation-badge.svg" width="160" height="160" alt="Certified Human Composed badge">
-          <h2>A certification service for screenwriters.</h2>
-          <p>Credtent's certification process reviews your authorship record and issues a Certified Human Composed badge when the work meets the Human Composed standard.</p>
-          <p>It gives you a documented record of how the work was made, and it does not change your legal rights.</p>
-          <p class="price-stack"><span class="price">US$300</span> <span class="price-meta">per screenplay, with 50% off for WGA West members who register through the WGA.</span></p>
-        </div>
-        <ul class="check-list">
-          <li>An authorship record (described below)</li>
-          <li>Review by a professional auditor</li>
-          <li>Free access to the Creative Origin badge system</li>
-          <li>Credtent does not use your screenplay to train AI models.</li>
-        </ul>
-      </div></section>
-      <section class="section"><div class="wrap">
-        <h2>How does certification work?</h2>
-        <p class="lede">Three steps lead to a Certified Human Composed badge.</p>
-        <div class="steps" style="margin-top:20px">
-          <article class="step"><p class="kicker">01</p><h3>Submit and survey</h3><p>Upload your screenplay and complete a short authorship survey covering your process, drafts, and tools.</p></article>
-          <article class="step"><p class="kicker">02</p><h3>Analysis</h3><p>An AI-detection analysis informs the review. A professional auditor makes the decision. Credtent does not use your screenplay to train AI models.</p></article>
-          <article class="step"><p class="kicker">03</p><h3>Expert review</h3><p>A professional auditor reviews the analysis and authorship record, then issues your Certified Human Composed badge.</p></article>
-        </div>
-      </div></section>
-      <section class="section section-white"><div class="wrap">
-        <h2>Show that your script was written by a person.</h2>
-        <p class="lede">Certification gives you a credit line, an authorship record, and a Creative Origin badge to show studios and producers.</p>
-        <div class="grid-3" style="margin-top:20px">
-          <article class="card"><h3>Credit line</h3><p>A badge and credit line you may ask a production to include.</p></article>
-          <article class="card"><h3>Authorship record</h3><p>A time-stamped record of your drafts, process, and Credtent's review, which you can keep with your files and give to counsel. It does not guarantee a copyright registration or any legal outcome.</p></article>
-          <article class="card"><h3>Creative Origin badge</h3><p>Free access to Credtent's Creative Origin badge system.</p></article>
-        </div>
-      </div></section>
-      <section class="section"><div class="wrap prose">
-        <h2>WGA West member offer: 50% off.</h2>
-        <p>The Writers Guild of America reviewed Credtent's screenplay certification process and accepted it. Certification is US$300 per screenplay, and members of the Writers Guild of America West who register through the WGA currently receive 50% off.</p>
-        <div class="btn-row"><a class="btn" href="https://registry.credtent.org/auth/sign-in?next=/script-ai-analyzer">Continue to the registry</a></div>
-        <p><a href="/contact">Ask a question</a></p>
-      </div></section>`
-    },
-    {
       path: "/guides/",
       trailingSlash: true,
       title: "Guides | Credtent",
