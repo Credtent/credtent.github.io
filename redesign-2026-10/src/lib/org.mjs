@@ -245,7 +245,7 @@ export function orgPages(images) {
         <h2>What you can count on</h2>
         <div class="grid-4" style="margin-top:24px">
           <article class="card"><h3>It is free.</h3><p>Registering a work for the opt-out costs nothing, and the opt-out is not a trial.</p><p class="note">Credtent does not plan to charge for the free opt-out.</p></article>
-          <article class="card"><h3>You can change your mind.</h3><p>You can move a work between opt-out and licensing at any time, with no retroactive fees and no penalties.</p></article>
+          <article class="card"><h3>You can change your mind.</h3><p>Moving a licensable work back to opt-out takes written notice, and under the Standard Corpus addendum it takes effect 120 days after Credtent receives the notice.</p></article>
           <article class="card"><h3>It is recorded and dated.</h3><p>Credtent keeps a dated record of each notice it sends. You can point to that record as evidence that the notice was sent.</p><p class="note">The record does not confirm that a company received the notice or acted on it.</p></article>
           <article class="card"><h3>You can license later.</h3><p>The same account that records your opt-out can license your work on your terms, if you choose to opt in.</p></article>
         </div>
@@ -574,7 +574,7 @@ export function orgPages(images) {
           <li>Document ownership and list your works.</li>
           <li>Set which uses and buyers you will accept, and the terms Credtent licenses within.</li>
           <li>Credtent verifies ownership and tags the content so AI buyers can find it.</li>
-          <li>Credtent pays royalties quarterly, with usage reports.</li>
+          <li>Credtent pays your share each quarter, within 30 days after the quarter ends, with a statement for each payment.</li>
         </ol>
         <p class="note">Listing transfers no copyright, and the license you grant Credtent is non-exclusive unless you agree otherwise in writing.</p>
         <p>You can end our representation at any time.</p>
@@ -588,7 +588,7 @@ export function orgPages(images) {
         </ul>
         <p class="note">A paid licensing plan for everyone is planned for 2027, once AI-company deals close. Anyone who starts paying for auditing by December 31, 2026 will not pay it for as long as they keep paying the auditing fee. Until then, licensing costs only Credtent's 15% on deals it makes.</p>
         <div class="btn-row"><a class="btn btn-ghost" href="https://credtent.com/pricing">See full pricing</a></div>
-        <p>You can move a work between opt-out and licensing later, with no retroactive fees.</p>
+        <p>A work registered for opt-out can be made licensable later, with no retroactive fees. Moving a licensable work back to opt-out takes written notice, and under the Standard Corpus addendum it takes effect 120 days after Credtent receives the notice.</p>
       </div></section>`
     },
     {
