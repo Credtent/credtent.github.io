@@ -151,7 +151,7 @@ export function comPages(images) {
       faq: [
         { q: "What do I keep when I list my catalog with Credtent?", a: "You keep full ownership. Credtent acts as your licensing agent and holds only limited representation rights for AI licensing, which you can end at any time. Listing transfers no copyright, and the license you grant Credtent is non-exclusive unless you agree otherwise in writing. You set limits by vertical, use case, and type of application, and Credtent licenses within those limits." },
         { q: "How does the revenue split work?", a: "Under Credtent's standard terms, content partners receive 85% of each licensing deal, and the Terms of Service list the costs and taxes deducted before payment. Credtent keeps a 15% platform fee." },
-        { q: "When do Credtent partners get paid?", a: "Royalties are paid quarterly. Each payment comes with a usage report showing which licensees used your catalog and how much, so you can tie each payment to specific deals." },
+        { q: "When do Credtent partners get paid?", a: "Credtent pays content partners quarterly, within 30 days after the end of each calendar quarter in which the revenue is earned. Each payment comes with a statement of the licensing revenue, Credtent's 15% fee, and the amount paid to you." },
         { q: "Can I get a valuation without a licensing mandate?", a: "Yes. Obtain a valuation independently, then decide whether you want help finding licensing partners." },
         { q: "Where do individual creatives opt out?", a: "Individual creatives opt out for free on credtent.org, with no licensing agreement required." }
       ],
@@ -167,7 +167,7 @@ export function comPages(images) {
           <li>Full ownership of your work</li>
           <li>Exclusions by licensee or by whole category</li>
           <li>License terms that bar reproducing your work in outputs</li>
-          <li>Quarterly royalties, each with a usage report</li>
+          <li>Quarterly payment of license fees with a statement for each payment</li>
         </ul>
       </div></section>
       <section class="section"><div class="wrap prose">
@@ -199,7 +199,7 @@ export function comPages(images) {
           <article class="step"><p class="kicker">01</p><h3>Submit your catalog</h3><p>Share catalog metadata, proof of ownership, and your licensing terms, with bulk intake for large catalogs.</p></article>
           <article class="step"><p class="kicker">02</p><h3>Provenance certification</h3><p>Credtent verifies ownership, adds Creative Origin certification, and tags your content so AI buyers can find it.</p></article>
           <article class="step"><p class="kicker">03</p><h3>Credtent licenses your work</h3><p>Credtent brings your content to AI companies.</p><p class="note">You set limits by vertical, use case, and type of application, and Credtent licenses within those limits.</p></article>
-          <article class="step"><p class="kicker">04</p><h3>Royalties are paid</h3><p>Usage is tracked and revenue is paid quarterly, with audit-ready reporting any time.</p></article>
+          <article class="step"><p class="kicker">04</p><h3>Royalties are paid</h3><p>Credtent pays your share each quarter, within 30 days after the quarter ends, with a statement for each payment.</p></article>
         </div>
       </div></section>
       <section class="section section-white"><div class="wrap prose">
@@ -695,7 +695,7 @@ export function comPages(images) {
         <p class="lede">Your tier sets the level of service and support.</p>
         <p class="note">Under standard terms, you receive 85% of each deal we close. The Terms of Service list the costs and taxes deducted before payment.</p>
         <div class="grid-3" style="margin-top:24px">
-          <article class="card"><p class="kicker">For individual rights holders</p><h3>Starter Partner</h3><p><span class="price">85/15</span></p><ul><li>Catalog registration and provenance certification</li><li>Matching with AI companies</li><li>Quarterly royalty payments</li><li>Standard usage reporting</li><li>Periodic AI model audits available with Opt-Out Premium, from US$299 a year</li></ul><p><a href="https://app.credtent.org/inquiries/content-partner">Contact us</a></p></article>
+          <article class="card"><p class="kicker">For individual rights holders</p><h3>Starter Partner</h3><p><span class="price">85/15</span></p><ul><li>Catalog registration and provenance certification</li><li>Matching with AI companies</li><li>Quarterly payment of license fees</li><li>A statement with every payment</li><li>Periodic AI model audits available with Opt-Out Premium, from US$299 a year</li></ul><p><a href="https://app.credtent.org/inquiries/content-partner">Contact us</a></p></article>
           <article class="card"><p class="kicker">For guilds, publishers, and studios</p><h3>Organization License</h3><p>Standard <span class="price">85/15</span>, with added services</p><ul><li>Everything in Starter Partner</li><li>Bulk catalog intake and metadata tools</li><li>Priority deal placement</li><li>A dedicated account manager</li><li>Audit-ready reporting on demand</li></ul><p><a href="https://app.credtent.org/inquiries/content-partner">Talk with us</a></p></article>
           <article class="card"><p class="kicker">For large catalogs and data providers</p><h3>Enterprise</h3><p><span class="price">Custom</span></p><ul><li>Everything in Organization License</li><li>Custom delivery planning with your team</li><li>Fully bespoke onboarding</li></ul><p><a href="https://app.credtent.org/inquiries/content-partner">Contact us</a></p></article>
         </div>
@@ -743,7 +743,7 @@ export function comPages(images) {
         { q: "How should we read a valuation?", a: CAPSULE.valuation },
         { q: "Do I give up ownership of my content?", a: "No. Credtent acts as a licensing agent, not a publisher or co-owner. You keep full ownership of everything you list. Credtent holds only limited representation rights for AI licensing, and you can end that at any time. Listing does not transfer copyright or ownership to Credtent, and the license you grant is non-exclusive unless you agree otherwise in writing." },
         { q: "How does the revenue split work?", a: "Under Credtent's standard terms, content partners receive 85% of each licensing deal, and the Terms of Service list the costs and taxes deducted before payment. Credtent keeps a 15% platform fee." },
-        { q: "When do I get paid?", a: "Credtent pays royalties quarterly. Each payment comes with a usage report showing which licensees used your catalog and how much, so you can see which deals earned your share." },
+        { q: "When do I get paid?", a: "Credtent pays license fees quarterly, within 30 days after the end of each calendar quarter in which they are earned, and each payment comes with a statement." },
         { q: "Can I choose which AI companies license my content?", a: "Yes. When you register your catalog, you can exclude specific licensees or whole categories. You set limits by vertical, use case, and type of application, and Credtent licenses within those limits." },
         { q: "What kinds of content can I list?", a: "Text, audio, video, images, and structured data, across education, healthcare, sports, entertainment, and media. You can register a mixed-format catalog in one place." },
         { q: "Is Credtent tied to any AI company or big-tech platform?", a: "No. Credtent does not build models, take equity positions, or share data outside of licensed transactions." },
