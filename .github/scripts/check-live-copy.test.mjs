@@ -236,3 +236,16 @@ test("stale-2026-deadline ignores editorial year mentions", () => {
     delete process.env.CHECK_NOW;
   }
 });
+
+test("shut-down legacy hosts (2026-12-16): a link, script or text to registry or badges .credtent.org fails; exempt legal pages are not checked", () => {
+  const root = tmp({
+    "a.html": '<p>ok</p>\n<p><a href="https://registry.credtent.org/creative-origin">composer</a></p>',
+    "b.html": '<meta http-equiv="refresh" content="0; url=https://BADGES.credtent.org/x">',
+    "c.js": "location.replace('https://registry.credtent.org/creative-origin');",
+    "d.md": "See //badges.credtent.org for more.",
+    "ok.html": '<p><a href="https://credtent.org/badges/#creative-origin">badges</a> and app.credtent.org and hello@credtent.org</p>',
+    "terms-of-service.html": '<p>registry.credtent.org</p>'
+  });
+  const fails = run({ env: { CREDTENT_REVIEW_NAMES: LIST }, localFile: null, root }).filter((f) => /legacy-host/.test(f));
+  assert.deepEqual(fails.sort(), ["a.html:2: legacy-host-link", "b.html:1: legacy-host-link", "c.js:1: legacy-host-link", "d.md:1: legacy-host-link"]);
+});
