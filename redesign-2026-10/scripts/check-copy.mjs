@@ -2,14 +2,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { loadPrivateNames, findNames, nameLines, decodeAll, redactLine, binaryText, MISSING_MESSAGE } from "./private-names.mjs";
 import { isBinary, readText, EM_DASH } from "./text-files.mjs";
+import { fileURLToPath } from "node:url";
 import { audienceWordOutsideCharter } from "./charter-quote.mjs";
+import { GUILD_REFERENCE, guildPath } from "./guild-rules.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const roots = [path.join(root, "src"), path.join(root, "sites")];
 
 const audience = "creat" + "ors?";
 const specName = "c" + "2pa";
-const patterns = [
+export const patterns = [
   { name: "audience-word", re: new RegExp("\\b" + audience + "\\b", "i") },
   { name: "locked-spec", re: new RegExp("\\b" + specName + "\\b", "i") },
   { name: "retired-illustration", re: /bridge-illustration/i },
@@ -25,7 +27,10 @@ const patterns = [
   { name: "round-the-clock", re: /24\/7|around-the-clock/i },
   { name: "compliance-monitoring", re: /compliance\s+monitoring|track(s|ing)?\s+compliance/i },
   { name: "bylaw-claim", re: /bylaw|acquisition-proof/i },
-  { name: "product-name", re: /Credtent Aegis/i }
+  { name: "product-name", re: /Credtent Aegis/i },
+  // The Guild, LD-077: no Guild name, claim, member offer, logo, page, link, redirect or sitemap entry, in source or
+  // built output. The rule lives in guild-rules.mjs (shared with check-launch), assembled so no gate file names the Guild.
+  { name: "guild-reference", re: GUILD_REFERENCE }
 ];
 
 // Claims removed on Vonnegut's 2026-11-10 review (EB card "Apply", 2026-11-10). They are checked on the built
@@ -55,76 +60,96 @@ function walk(dir, out = []) {
   return out;
 }
 
-const failures = [];
-// Every non-binary file is text to check, whatever its extension (Vercel serves them all). Read once, as a browser would.
-const texts = new Map();
-for (const file of roots.flatMap((dir) => walk(dir))) {
-  const buf = fs.readFileSync(file);
-  if (isBinary(file, buf)) continue;
-  const { text, nul } = readText(buf);
-  if (nul) failures.push(`${path.relative(root, file)}:0 [nul-byte-in-text]`);
-  texts.set(file, text);
+// Rules that hit one line of text, read raw, entity-decoded and (Guild rule only) with tags removed, so
+// "Writers<br>Guild" is read as a reader sees it. Exported for the tests.
+export function copyLineHits(line) {
+  const decoded = decodeAll(line);
+  const views = [line, decoded];
+  const hits = [];
+  for (const pattern of patterns) {
+    const tagless = pattern.re === GUILD_REFERENCE ? views.map((v) => v.replace(/<[^>]*>/g, " ")) : [];
+    if (![...views, ...tagless].some((v) => pattern.re.test(v))) continue;
+    // The only allowance is the exact charter phrase (charter-quote.mjs).
+    if (pattern.name === "audience-word" && !audienceWordOutsideCharter(line)) continue;
+    hits.push(pattern.name);
+  }
+  return hits;
 }
-// The current terms are served verbatim on /terms-of-service until the swap (EB 2026-11-01). check-launch proves
-// that block equals the live terms-of-service.html, so the copy rules skip it; line numbers are kept.
-const VERBATIM = /<!--legal:current-terms:start-->[\s\S]*?<!--legal:current-terms:end-->/g;
-for (const [file, original] of texts) {
-  let text = original;
-  if (VERBATIM.test(text)) {
+
+function main() {
+  const failures = [];
+  // A Guild page in the generated output fails whatever its content (LD-077).
+  for (const file of walk(path.join(root, "sites"))) {
+    const rel = path.relative(path.join(root, "sites"), file).split(path.sep).join("/");
+    if (guildPath(rel)) failures.push(`sites/${rel} [guild-page]`);
+  }
+  // Every non-binary file is text to check, whatever its extension (Vercel serves them all). Read once, as a browser would.
+  const texts = new Map();
+  for (const file of roots.flatMap((dir) => walk(dir))) {
+    const buf = fs.readFileSync(file);
+    if (isBinary(file, buf)) continue;
+    const { text, nul } = readText(buf);
+    if (nul) failures.push(`${path.relative(root, file)}:0 [nul-byte-in-text]`);
+    texts.set(file, text);
+  }
+  // The current terms are served verbatim on /terms-of-service until the swap (EB 2026-11-01). check-launch proves
+  // that block equals the live terms-of-service.html, so the copy rules skip it; line numbers are kept.
+  const VERBATIM = /<!--legal:current-terms:start-->[\s\S]*?<!--legal:current-terms:end-->/g;
+  for (const [file, original] of texts) {
+    let text = original;
+    if (VERBATIM.test(text)) {
+      VERBATIM.lastIndex = 0;
+      if (!/sites\/(com|org)\/terms-of-service\/index\.html$/.test(file.split(path.sep).join("/"))) failures.push(`${path.relative(root, file)} [verbatim-block] current-terms block outside /terms-of-service`);
+      else text = text.replace(VERBATIM, (block) => block.replace(/[^\n]/g, ""));
+    }
     VERBATIM.lastIndex = 0;
-    if (!/sites\/(com|org)\/terms-of-service\/index\.html$/.test(file.split(path.sep).join("/"))) failures.push(`${path.relative(root, file)} [verbatim-block] current-terms block outside /terms-of-service`);
-    else text = text.replace(VERBATIM, (block) => block.replace(/[^\n]/g, ""));
-  }
-  VERBATIM.lastIndex = 0;
-  const lines = text.split(/\n/);
-  lines.forEach((line, index) => {
-    const decoded = decodeAll(line);
-    for (const pattern of patterns) {
-      if (!pattern.re.test(line) && !pattern.re.test(decoded)) continue;
-      // The only allowance is the exact charter phrase (charter-quote.mjs).
-      if (pattern.name === "audience-word" && !audienceWordOutsideCharter(line)) continue;
+    const lines = text.split(/\n/);
+    lines.forEach((line, index) => {
+      const decoded = decodeAll(line);
       // File, line and rule only: page text is never printed, so no name can reach a log.
-      failures.push(`${path.relative(root, file)}:${index + 1} [${pattern.name}]`);
-    }
-    if (!/^sites\//.test(path.relative(root, file).split(path.sep).join("/"))) return;
-    for (const claim of retiredClaims) {
-      if (claim.re.test(line) || claim.re.test(decoded)) failures.push(`${path.relative(root, file)}:${index + 1} [${claim.name}]`);
-    }
-  });
-}
-
-// Names stay out of this public repo: they come from the private list (scripts/private-names.mjs), fail closed.
-const privateNames = loadPrivateNames();
-if (privateNames.missing) failures.push(MISSING_MESSAGE);
-for (const file of roots.flatMap((dir) => walk(dir))) {
-  const rel = path.relative(root, file).split(path.sep).join("/");
-  // A file or folder name is published too (it is the URL).
-  if (!privateNames.missing && findNames(rel, [rel.replace(/^sites\//, "")], privateNames).length) failures.push(`${rel}:0 [private-name-in-path]`);
-  if (!texts.has(file)) {
-    // Text runs inside a binary (PDF text, XMP and EXIF strings); entries under five letters are skipped here.
-    if (!privateNames.missing && findNames(binaryText(fs.readFileSync(file)), [rel.replace(/^sites\//, "")], privateNames, { compactMatch: false, minLength: 5 }).length) failures.push(`${rel}:0 [private-name-in-binary]`);
-    continue;
+      for (const name of copyLineHits(line)) failures.push(`${path.relative(root, file)}:${index + 1} [${name}]`);
+      if (!/^sites\//.test(path.relative(root, file).split(path.sep).join("/"))) return;
+      for (const claim of retiredClaims) {
+        if (claim.re.test(line) || claim.re.test(decoded)) failures.push(`${path.relative(root, file)}:${index + 1} [${claim.name}]`);
+      }
+    });
   }
-  const raw = texts.get(file);
-  const found = privateNames.missing ? [] : findNames(raw, [rel.replace(/^sites\//, "")], privateNames);
-  for (const line of found.length ? nameLines(raw, privateNames, found) : []) failures.push(`${rel}:${line} [private-name]`);
-}
 
-for (const file of [...texts.keys()].filter((item) => /^sites\//.test(path.relative(root, item).split(path.sep).join("/")) && /\.html?$/i.test(item))) {
-  const text = texts.get(file)
-    .replace(/<script[\s\S]*?<\/script>/gi, "")
-    .replace(/<style[\s\S]*?<\/style>/gi, "")
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<!DOCTYPE[^>]*>/gi, "");
-  if (EM_DASH.test(text) || text.includes("!")) {
-    failures.push(`${path.relative(root, file)} [copy-punctuation] em dash or exclamation in page text`);
+  // Names stay out of this public repo: they come from the private list (scripts/private-names.mjs), fail closed.
+  const privateNames = loadPrivateNames();
+  if (privateNames.missing) failures.push(MISSING_MESSAGE);
+  for (const file of roots.flatMap((dir) => walk(dir))) {
+    const rel = path.relative(root, file).split(path.sep).join("/");
+    // A file or folder name is published too (it is the URL).
+    if (!privateNames.missing && findNames(rel, [rel.replace(/^sites\//, "")], privateNames).length) failures.push(`${rel}:0 [private-name-in-path]`);
+    if (!texts.has(file)) {
+      // Text runs inside a binary (PDF text, XMP and EXIF strings); entries under five letters are skipped here.
+      if (!privateNames.missing && findNames(binaryText(fs.readFileSync(file)), [rel.replace(/^sites\//, "")], privateNames, { compactMatch: false, minLength: 5 }).length) failures.push(`${rel}:0 [private-name-in-binary]`);
+      continue;
+    }
+    const raw = texts.get(file);
+    const found = privateNames.missing ? [] : findNames(raw, [rel.replace(/^sites\//, "")], privateNames);
+    for (const line of found.length ? nameLines(raw, privateNames, found) : []) failures.push(`${rel}:${line} [private-name]`);
   }
+
+  for (const file of [...texts.keys()].filter((item) => /^sites\//.test(path.relative(root, item).split(path.sep).join("/")) && /\.html?$/i.test(item))) {
+    const text = texts.get(file)
+      .replace(/<script[\s\S]*?<\/script>/gi, "")
+      .replace(/<style[\s\S]*?<\/style>/gi, "")
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/<!DOCTYPE[^>]*>/gi, "");
+    if (EM_DASH.test(text) || text.includes("!")) {
+      failures.push(`${path.relative(root, file)} [copy-punctuation] em dash or exclamation in page text`);
+    }
+  }
+
+  if (failures.length) {
+    // Never print a path or token that names a listed entry: it becomes a short hash.
+    console.error(failures.slice(0, 80).map((f) => redactLine(f, privateNames)).join("\n"));
+    console.error(`\n${failures.length} copy check failure(s).`);
+    process.exit(1);
+  }
+  console.log("copy check passed");
 }
 
-if (failures.length) {
-  // Never print a path or token that names a listed entry: it becomes a short hash.
-  console.error(failures.slice(0, 80).map((f) => redactLine(f, privateNames)).join("\n"));
-  console.error(`\n${failures.length} copy check failure(s).`);
-  process.exit(1);
-}
-console.log("copy check passed");
+if (process.argv[1] === fileURLToPath(import.meta.url)) main();
