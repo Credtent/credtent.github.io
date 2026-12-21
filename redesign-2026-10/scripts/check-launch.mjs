@@ -10,6 +10,7 @@ import { loadPrivateNames, findNames, nameLines, decodeAll, redactLine, binaryTe
 import { isBinary, readText, sha256, EM_DASH } from "./text-files.mjs";
 import { audienceWordOutsideCharter } from "./charter-quote.mjs";
 import { PRIVACY_DATE_PLACEHOLDER } from "../src/lib/privacy.mjs";
+import { GUILD_REFERENCE, GUILD_ENDORSEMENT, GUILD_PARTNER, GUILD_DISCOUNT_WIDENED, guildPath } from "./guild-rules.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = path.resolve(ROOT, "..");
@@ -32,7 +33,8 @@ export const BANNED = [
   { id: "premium-auditing-system", re: /access to the (opt-out )?auditing system/i },
   { id: "premium-adds-auditing", re: /\badds? (access to )?auditing\b/i },
   { id: "held-sign-up", re: /registry\.credtent\.org\/auth\/sign-up/i },
-  { id: "wga-partner", re: /WGA[^.<]{0,60}\b(partner|endorse)/i },
+  // The Guild rules are assembled in guild-rules.mjs so this published file names no Guild (LD-077).
+  { id: "guild-partner", re: GUILD_PARTNER },
   { id: "comma-artifact", re: /\S\s+,\s/ },
   { id: "copyright-alliance-member", re: /member of (the )?Copyright Alliance|Copyright Alliance member/i },
   // 2026-10-31 rulings and the adversarial review of the launch branch.
@@ -40,7 +42,7 @@ export const BANNED = [
   { id: "compliance-monitoring", re: /compliance\s+monitoring|track(s|ing)?\s+compliance/i },
   { id: "every-contract-split", re: /written into every|whatever the deal size|built in, not aspirational/i },
   { id: "written-into-company", re: /written into the company/i },
-  { id: "old-wga-price", re: /\$149\b|\$298\b/ },
+  { id: "old-guild-price", re: /\$149\b|\$298\b/ },
   { id: "rounded-book-price", re: /\$(15|25|50)(?![\d.,])/ },
   // hidden-49-premium retired 2026-11-17: the "Hide Premium" card (2026-10-31) is superseded by the LD-072 fee model
   // (EB cards 2026-11-17), under which auditing is Opt-Out Premium at US$49 a year for an individual.
@@ -48,19 +50,21 @@ export const BANNED = [
   // Cherryh 2026-11-01, EB-approved: no permanent free promise; only "Credtent does not plan to charge for the free opt-out."
   { id: "free-forever-promise", re: /always free|free,? always|(will )?stays? free|always will be|free forever|\$0<\/span>\s*forever/i },
   { id: "pbc-legal-duty-claim", re: /legally (obligat|bound)\w*/i },
-  // Review round 2026-11-01: 85/15 is Credtent's standard terms, not every deal; the WGA discount is screenplay-only.
+  // Review round 2026-11-01: 85/15 is Credtent's standard terms, not every deal; the Guild discount is screenplay-only.
   // Same rule as the live-copy gate.
   { id: "85-every-deal", re: /85\s?(%|percent)\s+of\s+(every|all)\b|\bevery\s+(licensing\s+)?deal\s+(Credtent|we)\s+closes?\s+(sends|routes|pays|returns)\s+85|85\s?%\s+of\s+gross\s+revenue\s+from\s+every\b|85\s?(%|percent)\s+on\s+every\b/i },
   // Ported from the live-copy gate so the two gates carry the same claim rules.
   { id: "licensing-99-without-promo", re: /Creator Licensing[^.<]{0,40}\$\s?99/i },
   { id: "written-into", re: /written into (every|its corporate|the company|our corporate)/i },
   { id: "pbc-as-cause-of-neutrality", re: /(As a|as a) Delaware Public Benefit Corporation, Credtent (acts|is) (as )?a neutral|Public Benefit Corporation, structurally (neutral|independent)/ },
-  { id: "wga-discount-widened", re: /WGA members receive a discount|discount on certification fees/i },
+  { id: "guild-discount-widened", re: GUILD_DISCOUNT_WIDENED },
   // LD-077 (EB 2026-12-02 and 2026-12-03): the Guild has not reviewed, approved or accepted any Credtent page or
   // language and has no partnership or association with Credtent. The first rule is the live-copy gate's #45 rule,
-  // word for word; the second fails any Guild name or abbreviation at all, on the new sites and the live root pages.
-  { id: "wga-endorsement-claim", re: /reviewed and accepted by the Writers Guild|Writers Guild of America reviewed|WGA-reviewed|accepted by the Writers Guild/i },
-  { id: "guild-reference", re: /Writers[\u0027\u2019]?\s+Guild|\bWGA(W|\s*-?\s*West)?\b/i },
+  // word for word; the second fails any Guild name or abbreviation at all. everyText: the second also reads link
+  // targets and every other attribute, on every text file of the new sites and the live root (components.js and
+  // sitemap.xml included), and a Guild path fails whatever the file holds.
+  { id: "guild-endorsement-claim", re: GUILD_ENDORSEMENT },
+  { id: "guild-reference", re: GUILD_REFERENCE, everyText: true },
   // Review round 2026-11-01 (second pass).
   // "Every deal" near 85% is a claim about every deal unless the sentence says standard terms
   // ("approve every deal ... receive 85% ... under standard terms" is not).
@@ -389,15 +393,51 @@ function checkMode(site, fails) {
   }
 }
 
-function rootServed(dir = REPO, out = []) {
+export function rootServed(dir = REPO, out = [], base = REPO) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
-    const rel = path.relative(REPO, p).split(path.sep).join("/");
-    if (e.isDirectory()) { if (!ROOT_SKIP_DIRS.has(e.name)) rootServed(p, out); }
-    else out.push(rel);
+    const rel = path.relative(base, p).split(path.sep).join("/");
+    if (e.isDirectory()) { if (!ROOT_SKIP_DIRS.has(e.name)) rootServed(p, out, base); }
+    // In a git worktree .git is a file (a pointer to the main checkout), never a served page.
+    else if (e.name !== ".git") out.push(rel);
   }
   return out;
 }
+
+// One served root file (path relative to the repo root, its bytes): the failures the root scan reports for it.
+export function rootFileFails(rel, buf, names) {
+  const fails = [];
+  if (!names.missing && findNames(rel, [`root/${rel}`, rel], names).length) fails.push(`root/${rel}:0: private-name-in-path`);
+  if (guildPath(rel)) fails.push(`root/${rel}:0: guild-page`);
+  if (isBinary(rel, buf)) {
+    if (!names.missing && findNames(binaryText(buf), [`root/${rel}`, rel], names, { compactMatch: false, minLength: 5 }).length) fails.push(`root/${rel}:0: private-name-in-binary`);
+    return fails;
+  }
+  const { text: raw, nul } = readText(buf);
+  if (nul) fails.push(`root/${rel}:0: nul-byte-in-text`);
+  const text = /\.html?$/i.test(rel) ? scanText(raw) : decode(raw);
+  if (!names.missing) {
+    const found = findNames(raw, [`root/${rel}`, rel], names);
+    for (const line of found.length ? nameLines(raw, names, found) : []) fails.push(`root/${rel}:${line}: private-name`);
+  }
+  if (ROOT_EXEMPT.has(rel)) {
+    if (sha256(buf) !== ROOT_EXEMPT.get(rel)) fails.push(`root/${rel}:0: exempt-page-changed (re-review it, then update its pin)`);
+    return fails;
+  }
+  // The copy rules read what Pages renders as text; everyText rules read every text file, URLs included.
+  const copyFile = ROOT_RULE_FILES.test(rel);
+  const all = rawView(raw);
+  for (const b of BANNED) {
+    if (b.id === "comma-artifact" || b.id === "rounded-book-price") continue;
+    if (b.siteOnly) continue;
+    if ((copyFile && ruleHit(b, text)) || (b.everyText && ruleHit(b, all))) fails.push(`root/${rel}:${lineOf(raw, b.re || b)}: ${b.id}`);
+  }
+  return fails;
+}
+
+// What an everyText rule reads: the whole file with entities and JS, JSON and CSS escapes decoded (link targets,
+// src and every other attribute included), plus its visible text so a name split by inline tags is read joined.
+export const rawView = (raw) => `${decode(unescapeText(raw))} . ${visibleText(raw)}`.replace(/\s+/g, " ");
 
 export function run() {
   const sites = { com: loadSite("com"), org: loadSite("org") };
@@ -407,33 +447,7 @@ export function run() {
   const names = loadPrivateNames();
   if (names.missing) fails.push(MISSING_MESSAGE);
   for (const site of Object.values(sites)) checkMode(site, fails);
-  if (ROOT_SCAN) {
-    for (const rel of rootServed()) {
-      if (!names.missing && findNames(rel, [`root/${rel}`, rel], names).length) fails.push(`root/${rel}:0: private-name-in-path`);
-      const buf = fs.readFileSync(path.join(REPO, rel));
-      if (isBinary(rel, buf)) {
-        if (!names.missing && findNames(binaryText(buf), [`root/${rel}`, rel], names, { compactMatch: false, minLength: 5 }).length) fails.push(`root/${rel}:0: private-name-in-binary`);
-        continue;
-      }
-      const { text: raw, nul } = readText(buf);
-      if (nul) fails.push(`root/${rel}:0: nul-byte-in-text`);
-      const text = /\.html?$/i.test(rel) ? scanText(raw) : decode(raw);
-      if (!names.missing) {
-        const found = findNames(raw, [`root/${rel}`, rel], names);
-        for (const line of found.length ? nameLines(raw, names, found) : []) fails.push(`root/${rel}:${line}: private-name`);
-      }
-      if (ROOT_EXEMPT.has(rel)) {
-        if (sha256(buf) !== ROOT_EXEMPT.get(rel)) fails.push(`root/${rel}:0: exempt-page-changed (re-review it, then update its pin)`);
-        continue;
-      }
-      if (!ROOT_RULE_FILES.test(rel)) continue;
-      for (const b of BANNED) {
-        if (b.id === "comma-artifact" || b.id === "rounded-book-price") continue;
-        if (b.siteOnly) continue;
-        if (ruleHit(b, text)) fails.push(`root/${rel}:${lineOf(raw, b.re || b)}: ${b.id}`);
-      }
-    }
-  }
+  if (ROOT_SCAN) for (const rel of rootServed()) fails.push(...rootFileFails(rel, fs.readFileSync(path.join(REPO, rel)), names));
   for (const site of Object.values(sites)) {
     for (const req of ["404.html", "robots.txt", "robots.production.txt", "sitemap.xml", "llms.txt", "vercel.json"]) {
       if (!site.files.has(req)) fails.push(`${site.id}: missing ${req}`);
@@ -441,6 +455,7 @@ export function run() {
     for (const rel of site.files) {
       // The path is the URL, so it is checked like text; then every non-binary file, whatever its extension.
       if (!names.missing && findNames(rel, [`${site.id}/${rel}`], names).length) fails.push(`${site.id}/${rel}:0: private-name-in-path`);
+      if (guildPath(rel)) fails.push(`${site.id}/${rel}:0: guild-page`);
       const buf = fs.readFileSync(path.join(site.dir, rel));
       if (isBinary(rel, buf)) {
         // Text runs inside a binary (PDF text, XMP and EXIF strings) are published too. Entries shorter than five
@@ -456,12 +471,13 @@ export function run() {
       if (hasVerbatim && rel !== "terms-of-service/index.html") fails.push(`${site.id}/${rel}: verbatim terms block outside /terms-of-service`);
       const checked = hasVerbatim ? raw.slice(0, raw.indexOf(VERBATIM_START)) + raw.slice(raw.indexOf(VERBATIM_END) + VERBATIM_END.length) : raw;
       const text = claimText(rel, checked);
+      const all = rawView(checked);
       if (/\.(html?|m?js)$/i.test(rel) && RENDER_TIME.test(checked)) fails.push(`${site.id}/${rel}:0: render-time-text-needs-review`);
       for (const b of BANNED) {
         // Script and JSON strings are fragments joined for scanning, so a space before a comma there is an
         // artifact of the join, not of the page.
         if (b.id === "comma-artifact" && /\.(m?js|cjs|json|webmanifest)$/i.test(rel)) continue;
-        const m = ruleHit(b, text);
+        const m = ruleHit(b, text) || (b.everyText && ruleHit(b, all));
         // File, line and rule only: page text is never printed, so no name can reach a log.
         if (m) fails.push(`${site.id}/${rel}:${lineOf(checked, b.re || b)}: ${b.id}`);
       }

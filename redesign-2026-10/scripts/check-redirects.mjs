@@ -237,9 +237,9 @@ for (const [origin, dir] of Object.entries(sites)) {
         fail(`${origin} sitemap lists withheld URL ${hidden}`);
       }
     }
-    // 19: /lws is noindex until Cherryh clears the member page (2026-11-01 review finding), and /standards until
-    // Vonnegut B9 to B12 are resolved (Niven 2026-11-10, drop-in 4).
-    // 18 since 2026-12-21: the Guild page was removed from the new sites (LD-077), which removed one URL.
+    // 18 URLs: /lws is noindex until Cherryh clears the member page (2026-11-01 review finding), and /standards until
+    // Vonnegut B9 to B12 are resolved (Niven 2026-11-10, drop-in 4). The count was 19 until 2026-12-21, when the
+    // Guild page was removed from the new sites (LD-077), which removed one URL.
     if (locs.length !== 18 || locs.some((loc) => loc.endsWith("/lws") || loc.endsWith("/standards"))) {
       fail(`${origin} sitemap has ${locs.length} URLs, expected 18 after dropping parked, coming-soon, Creative Consent draft, /lws and /standards pages`);
     }
