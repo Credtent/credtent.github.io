@@ -26,8 +26,10 @@ export const ROOT = process.env.CHECK_ROOT ? path.resolve(process.env.CHECK_ROOT
 // Re-reviewed by Clarke 2026-11-24, re-pinned on main 2026-12-21: terms-of-service.html changes only the body
 // of the Section 3 paragraph "Exclusivity During Licensing" (EB card 2026-11-24, LD-068 amendment 2026-11-17,
 // LD-072 item 16, LD-073 item 1); every other byte of main's version, the Effective Date line included, is unchanged.
+// Re-reviewed by Clarke 2026-12-22: terms-of-service.html adds only the unnumbered Copyright section (#copyright)
+// after section 13; every other byte of main's version, the Effective Date line included, is unchanged.
 export const EXEMPT = new Map([
-  ["terms-of-service.html", "8de295822a302a4521a2db7c084b9148afc6d35fba3d1de4cd13fc68283318a1"],
+  ["terms-of-service.html", "d4680bb82da48864bfa5efc2a566950c2c240c9114fb16a5673ea8af60f89216"],
   ["privacy-policy.html", "1448f9d217e686c9ab0e4601907a600aa5fb49e70e6ad27d4223e0f4fd74ebc5"],
   ["lws.html", "315a2fd0423a37d47f5347899c71956c656d1430f6c8751fb0a6e5f66242324a"],
   ["parking/lws.html", "485df8ee612ecdd82b77f366c72ae35336b598cc43dc66b2bcfc0494b611fac0"]
