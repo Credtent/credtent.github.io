@@ -146,6 +146,7 @@
           <li><a href="${base}faq.html">FAQ</a></li>
           <li><a href="${base}blog.html">Blog</a></li>
           <li><a href="${base}pricing.html">Pricing</a></li>
+          <li><a href="${base}speaking">Speaking</a></li>
         </ul>
       </div>
     </div>
