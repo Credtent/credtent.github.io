@@ -1,4 +1,5 @@
 import { ADDRESS_HTML, ADDRESS_LINE } from "./copy.mjs";
+import { stayOnSite } from "./site-links.mjs";
 
 export function esc(value) {
   return String(value)
@@ -398,7 +399,7 @@ export function renderPage(site, page) {
   // Legal hold item 11: the built /parking/lws page stays byte-identical until Cherryh clears it, so it gets no design layer.
   const frozen = Boolean(page.designFrozen);
 
-  return `<!DOCTYPE html>
+  const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -444,6 +445,8 @@ ${frozen ? "" : `  <script src="/js/motion.js" defer></script>
 ` : ""}</body>
 </html>
 `;
+  // The frozen page keeps its bytes, so its links keep the full address (they are right on the real domain).
+  return frozen ? html : stayOnSite(html, site.origin);
 }
 
 export function diagramHtml() {
