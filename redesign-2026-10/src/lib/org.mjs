@@ -44,6 +44,7 @@ export function orgPages(images) {
           <h2>Whatever you create, your choices matter.</h2>
           <p>${CREATIVE_SENTENCE}</p>
           <p class="lede">You can record your AI-training preferences, see how the platforms you use treat your work, and learn your options.</p>
+          <p style="margin-top:14px">Would you rather license your work and be paid for it? <a href="https://credtent.com/content-owners">See how licensing works</a>.</p>
           <div class="photo-band">
             <figure>${shot("writer", { sizes: "(min-width: 1000px) 50vw, 100vw" }).replace(/^<figure class="shot">|<\/figure>/g, "")}<figcaption>For the words you write.</figcaption></figure>
             <figure>${shot("filmmaker", { sizes: "(min-width: 1000px) 50vw, 100vw" }).replace(/^<figure class="shot">|<\/figure>/g, "")}<figcaption>For the stories you bring to life.</figcaption></figure>
@@ -76,7 +77,7 @@ export function orgPages(images) {
             <h2>Enroll your works in periodic AI model audits.</h2>
             <p class="lede">Opt-Out Premium includes audit enrollment, and Credtent records the results.</p>
             <p class="note">Audit results are not proof of dataset inclusion or infringement.</p>
-            <div class="btn-row"><a class="btn" href="/resources/auditing">Understand auditing</a></div>
+            <div class="btn-row"><a class="btn" href="/premium">See Opt-Out Premium</a><a class="btn btn-ghost" href="/resources/auditing">Understand auditing</a></div>
           </div>
           <div class="price-stack">
             <p class="price-meta">Opt-Out Premium for individuals</p>
@@ -92,7 +93,7 @@ export function orgPages(images) {
         <div class="wrap">
           <p class="eyebrow">Creative Consent</p>
           <h2>Know the terms. Keep the choice.</h2>
-          <p class="lede">See how the platforms where you publish handle AI training, and what choices they give you.</p>
+          <p class="lede">Creative Consent uses three labels to describe how platforms handle AI training. The platform list is in preparation.</p>
           <div class="consent-badges" style="margin-top:24px">
             <article class="card"><img src="/brand/consent-full.svg" width="96" height="96" alt=""><h3>Full Protection</h3><p>Your work is protected by default, and AI training happens only if you opt in.</p></article>
             <article class="card"><img src="/brand/consent-optional.svg" width="96" height="96" alt=""><h3>Optional Protection</h3><p>Your work is protected only if you use the platform's opt-out and the opt-out is effective.</p></article>
@@ -136,6 +137,7 @@ export function orgPages(images) {
       eyebrow: "Resources / Creative Consent",
       h1: "Full Protection means consent comes first.",
       capsule: CAPSULE.consent,
+      capsuleNote: "The platform list and the guide are in preparation.",
       crumbs: [{ name: "Resources", href: "https://credtent.org/resources" }, { name: "Creative Consent", href: "https://credtent.org/creative-consent" }],
       faq: [
         { q: "What does Creative Consent rate?", a: CAPSULE.consent },
@@ -168,7 +170,7 @@ export function orgPages(images) {
           id: TALLY_FORM_IDS.consentClarification,
           title: "Creative Consent platform clarification",
           subject: "Creative Consent platform clarification",
-          submitLabel: "Submit for review",
+          submitLabel: "Open in email",
           style: "margin-top:18px",
           note: "Submissions are reviewed and do not automatically change an assessment. Sending opens your email app.",
           fields: `<label>Platform / organization <input name="platform" type="text" required></label>
@@ -183,7 +185,7 @@ export function orgPages(images) {
           id: TALLY_FORM_IDS.consentUpdates,
           title: "Creative Consent updates",
           subject: "Creative Consent updates",
-          submitLabel: "Subscribe to updates",
+          submitLabel: "Email us to subscribe",
           style: "margin-top:18px",
           note: "Sending opens your email app.",
           fields: `<label>Email address <input name="email" type="email" autocomplete="email" required></label>
@@ -198,7 +200,7 @@ export function orgPages(images) {
       description: "The Creative Consent platform list: each platform's AI policy, the choices it offers, and its Creative Consent label.",
       eyebrow: "Creative Consent",
       h1: "Creative Consent platform list.",
-      capsule: "The platform list shows each platform's policy, the choices it offers, and its Creative Consent label.",
+      capsule: "The platform list is in preparation. It will show each platform's policy, the choices it offers, and its Creative Consent label.",
       crumbs: [{ name: "Creative Consent", href: "https://credtent.org/creative-consent" }, { name: "Platform list", href: "https://credtent.org/creative-consent/platforms" }],
       faq: [],
       main: `<section class="section"><div class="wrap prose"><p><a href="/creative-consent">Back to Creative Consent</a></p></div></section>`
@@ -211,6 +213,7 @@ export function orgPages(images) {
       eyebrow: "Creative Consent",
       h1: "Creative Consent guide.",
       capsule: "Creative Consent uses three labels: Full Protection, Optional Protection, and No Protection.",
+      capsuleNote: "The guide is in preparation.",
       crumbs: [{ name: "Creative Consent", href: "https://credtent.org/creative-consent" }, { name: "Guide", href: "https://credtent.org/creative-consent/guide" }],
       faq: [],
       main: `<section class="section"><div class="wrap prose"><p>The three labels, Full Protection, Optional Protection, and No Protection, are explained on the <a href="/creative-consent">Creative Consent page</a>.</p></div></section>`
@@ -226,9 +229,12 @@ export function orgPages(images) {
       actions: `<div class="btn-row"><a class="btn" href="${OPT_OUT_FLOW}">Start your free opt-out</a></div>`,
       crumbs: [{ name: "Opt-out", href: "https://credtent.org/opt-out" }],
       faq: [
+        { q: "Is the opt-out free?", a: "Registering a work for the opt-out costs nothing, and the opt-out is not a trial. Credtent does not plan to charge for the free opt-out." },
         { q: "Will every company act on the notice?", a: "No. We cannot guarantee that every company will act on your request. Sent notices are distinct from confirmed receipt or action." },
         { q: "Does this remove work from existing datasets?", a: "Registration does not automatically remove work from datasets." },
-        { q: "Can I change my mind?", a: "You can update preferences later. Opting out and licensing are separate choices." }
+        { q: "What if an AI company ignores my opt-out?", a: "We cannot guarantee that every company will act on your request. Credtent keeps a dated record of each notice it sends, and you can point to that record as evidence that the notice was sent." },
+        { q: "Can I change my mind?", a: "You can update preferences later. Opting out and licensing are separate choices." },
+        { q: "Can I opt out now and license later?", a: "Yes. The same account that records your opt-out can license your work on your terms, if you choose to opt in." }
       ],
       main: `<section class="section section-white"><div class="wrap">
         <p class="eyebrow">What the opt-out is</p>
@@ -245,9 +251,10 @@ export function orgPages(images) {
         <h2>What you can count on</h2>
         <div class="grid-4" style="margin-top:24px">
           <article class="card"><h3>It is free.</h3><p>Registering a work for the opt-out costs nothing, and the opt-out is not a trial.</p><p class="note">Credtent does not plan to charge for the free opt-out.</p></article>
-          <article class="card"><h3>You can change your mind.</h3><p>Moving a licensable work back to opt-out takes written notice, and under the Standard Corpus addendum it takes effect 120 days after Credtent receives the notice.</p></article>
+          <article class="card"><h3>You can change your mind.</h3><p>You can update preferences later. Opting out and licensing are separate choices.</p></article>
           <article class="card"><h3>It is recorded and dated.</h3><p>Credtent keeps a dated record of each notice it sends. You can point to that record as evidence that the notice was sent.</p><p class="note">The record does not confirm that a company received the notice or acted on it.</p></article>
           <article class="card"><h3>You can license later.</h3><p>The same account that records your opt-out can license your work on your terms, if you choose to opt in.</p></article>
+          <article class="card" style="grid-column:1/-1"><h3>If you license first, then opt out.</h3><p>Moving a licensable work back to opt-out takes written notice, and under the Standard Corpus addendum it takes effect 120 days after Credtent receives the notice.</p></article>
         </div>
         <p>Opt-Out Premium keeps the same opt-out and adds enrollment in periodic AI model audits.</p>
         <p><a href="/resources/opt-out-limitations">What the opt-out cannot do</a></p>
@@ -372,7 +379,8 @@ export function orgPages(images) {
         { q: "Are notices the same as confirmation?", a: "No. Sent notices are distinct from confirmed receipt or action." },
         { q: "Does Premium prove infringement?", a: "No. Audit results are not proof of dataset inclusion or infringement." }
       ],
-      main: `<section class="section"><div class="wrap prose"><p><a href="https://credtent.com/faq">Licensing questions for companies</a></p></div></section>`
+      main: `<section class="section"><div class="wrap prose"><div class="btn-row"><a class="btn" href="${OPT_OUT_FLOW}">Start your free opt-out</a></div>
+        <p><a href="https://credtent.com/faq">Licensing questions for companies</a></p></div></section>`
     },
     {
       path: "/badges/",
@@ -467,7 +475,7 @@ export function orgPages(images) {
             </div>
           </div>
         </div>
-        <p class="fine"><a href="https://credtent.com/certified-publisher">Learn about certification</a> · <a href="https://registry.credtent.org/creative-origin">Open the multi-format composer</a></p>
+        <p class="fine"><a href="https://credtent.com/certified-publisher">Learn about certification</a></p>
         <div class="gate-overlay" id="email-gate" role="dialog" aria-modal="true" aria-labelledby="email-gate-title">
           <div class="gate-card">
             <h2 id="email-gate-title">Before you download</h2>
@@ -492,7 +500,7 @@ export function orgPages(images) {
       main: `<section class="section"><div class="wrap blog-list">
         <article class="blog-card"><p class="kicker">Medium · Mar 24, 2026</p><h2>The Creative Fatalism Trap in the Age of AI</h2><p>Why treating scraping as inevitable is a weak position, and what a more deliberate move looks like.</p><p><a href="https://medium.com/credtent-on-content/the-creative-fatalism-trap-in-the-age-of-ai-e486ba739818">Read on Medium</a></p></article>
         <article class="blog-card"><p class="kicker">Medium · Mar 24, 2026</p><h2>The UK's AI Copyright Update Is Newtonian. Style Protection Requires Einstein.</h2><p><a href="https://medium.com/credtent-on-content/the-uks-ai-copyright-update-is-newtonian-style-protection-requires-einstein-512bf1cf9ab5">Read on Medium</a></p></article>
-        <article class="blog-card"><p class="kicker">Medium · Dec 23, 2025</p><h2>A large copyright settlement, and the law firms recruiting writers</h2><p>This card uses a descriptive title in place of the article's original headline.</p><p><a href="https://medium.com/credtent-on-content/anthropics-1-5b-payout-are-opt-out-law-firms-taking-writers-for-a-ride-4558db806176">Read on Medium</a></p></article>
+        <article class="blog-card"><p class="kicker">Medium · Dec 23, 2025</p><h2>A large copyright settlement, and the law firms recruiting writers</h2><p><a href="https://medium.com/credtent-on-content/anthropics-1-5b-payout-are-opt-out-law-firms-taking-writers-for-a-ride-4558db806176">Read on Medium</a></p></article>
         <article class="blog-card"><p class="kicker">Substack · Jun 24, 2025</p><h2>Human-Composed: Why AI Creation and Human Creativity Remain Fundamentally Different</h2><p><a href="https://credtent.substack.com/p/human-composed-why-ai-creation-and">Read on Credtent's Substack</a></p></article>
         <article class="blog-card"><p class="kicker">Substack · Apr 1, 2025</p><h2>Unfair Use: Denormalizing AI Theft</h2><p><a href="https://credtent.substack.com/p/unfair-use-denormalizing-ai-theft">Read on Credtent's Substack</a></p></article>
         <article class="blog-card"><p class="kicker">Substack · Mar 29, 2025</p><h2>HollywoodGPT: AI Controversy and the Oscars</h2><p><a href="https://credtent.substack.com/p/hollywoodgpt-ai-controversy-and-the-85e">Read on Credtent's Substack</a></p></article>
@@ -647,14 +655,15 @@ export function orgPages(images) {
     },
     {
       path: "/creative-origin",
+      noindex: true,
       title: "Creative Origin | Credtent",
       description: "The multi-format Creative Origin composer lives on the Credtent registry.",
       eyebrow: "Creative Origin",
-      h1: "The composer lives on the registry.",
+      h1: "The multi-format composer is not available right now.",
       capsule: "The multi-format Creative Origin composer builds one origin bar for works that mix text, art, music, code, video, and voices.",
       crumbs: [{ name: "Creative Origin", href: "https://credtent.org/creative-origin" }],
       faq: [],
-      main: `<section class="section"><div class="wrap prose"><div class="btn-row"><a class="btn" href="https://registry.credtent.org/creative-origin">Open the composer</a></div>
+      main: `<section class="section"><div class="wrap prose"><div class="btn-row"><a class="btn" href="/badge-builder">Use the badge builder</a></div>
         <p>For the free one-label badge, use the <a href="/badge-builder">badge builder</a>.</p></div></section>`
     },
     {
@@ -671,7 +680,7 @@ export function orgPages(images) {
           id: TALLY_FORM_IDS.orgContact,
           title: "Credtent.org Contact",
           subject: "Credtent inquiry",
-          submitLabel: "Send",
+          submitLabel: "Open in email",
           note: "Sending opens your email app.",
           fields: `<label>Name <input name="name" type="text" autocomplete="name" required></label>
           <label>Email <input name="email" type="email" autocomplete="email" required></label>

@@ -16,6 +16,37 @@ function privacyEdits(siteId) {
   ];
 }
 
+// The company map shows a site name where the live page prints a full web address. Credtent's own pages keep the
+// page name, because five links reading only "credtent.com" or "credtent.org" could not be told apart. Each name
+// stays on one line: table cells may break anywhere, which would split a name inside a word.
+const siteLink = (url, name) => [`>${url}</a>`, `><span style="white-space:nowrap">${name}</span></a>`];
+const COMPANY_MAP_SITES = [
+  "https://datarade.ai/",
+  "https://defined.ai/",
+  "https://www.humannative.ai/",
+  "https://www.withprotege.ai/",
+  "https://calliopenetworks.ai/",
+  "https://www.troveo.ai/",
+  "https://wirestock.io/",
+  "https://www.createdbyhumans.ai/",
+  "https://submit.shutterstock.com/help/en/articles/10594694-shutterstock-data-licensing-and-the-contributor-fund",
+  "https://www.copyright.com/solutions-ai-systems-training-license/",
+  "https://rslcollective.org/",
+  "https://www.cloudflare.com/paypercrawl-signup/",
+  "https://about.ads.microsoft.com/en/blog/post/february-2026/building-toward-a-sustainable-content-economy-for-the-agentic-web",
+  "https://tollbit.com/",
+  "https://prorata.ai/",
+  "https://scale.com/",
+  "https://www.shaip.com/"
+].map((url) => siteLink(url, new URL(url).hostname.replace(/^www\./, "")));
+const COMPANY_MAP_OWN_PAGES = [
+  "https://credtent.com/about",
+  "https://credtent.org/opt-out",
+  "https://credtent.com/ai-companies",
+  "https://credtent.com/content-owners",
+  "https://credtent.org/badges/"
+].map((url) => siteLink(url, url.replace(/^https:\/\/|\/$/g, "")));
+
 export const PAGE_EDITS = {
   // Copy rewrite 2026-11-10 (Vonnegut AR1): the pointer page links the essay with a button.
   "/post/unfair-use-denormalizing-ai-theft": [
@@ -52,7 +83,20 @@ export const PAGE_EDITS = {
     ["can actually carry", "can carry"],
     ["can actually navigate", "can navigate"],
     // V31: one public mailbox (LD-043).
-    ["mailto:feedback@credtent.org", "mailto:hello@credtent.org"]
+    ["mailto:feedback@credtent.org", "mailto:hello@credtent.org"],
+    // The packaging sentence is removed.
+    [" The badges appear on physical product packaging across the industry.", ""],
+    // The badges page on this site replaces the old gallery address.
+    ['<a href="https://badges.credtent.org/creative-origin" target="_blank" rel="noopener" class="std-cta-link">Browse the badges', '<a href="/badges/" class="std-cta-link">Browse the badges'],
+    // scrub() swaps in a longer name for one standard, which left fragments. Only the words around it change.
+    [">CAI technical specification.org</a>", ">contentauthenticity.org</a>"],
+    ["implementing CAI technical specification.", "implementing the CAI technical specification."],
+    ["CAI technical specification-based provenance integrated across", "Provenance based on the CAI technical specification, integrated across"],
+    ["Invisible watermark plus CAI technical specification scanning across", "Invisible watermark plus scanning for the CAI technical specification across"],
+    ["CAI technical specification-compliant.", "Compliant with the CAI technical specification."],
+    ["support CAI technical specification-aware tools", "support tools that work with the CAI technical specification", 3],
+    ["systems like CAI technical specification and SynthID", "systems like the CAI technical specification and SynthID"],
+    ["We reference CAI technical specification openly", "We reference the CAI technical specification openly"]
   ],
   "/guides/ai-training-data-licensing-companies/": [
     // B14: "Independent Creative Registry" is a product category, not a brand name.
@@ -68,7 +112,9 @@ export const PAGE_EDITS = {
     ["To request a correction or an addition, write to hello@credtent.org with a link to the page we should read.",
       'To request a correction or an addition, <a href="mailto:hello@credtent.org">email us</a> a link to the page we should read.'],
     ["<span>AI Training Data Licensing Companies: Who Does What in 2026</span>", "<span>Who licenses AI training data</span>"],
-    ["because a developer looking for a cleared book corpus,", "because an AI company looking for a licensed set of books,"]
+    ["because a developer looking for a cleared book corpus,", "because an AI company looking for a licensed set of books,"],
+    ...COMPANY_MAP_SITES,
+    ...COMPANY_MAP_OWN_PAGES
   ]
 };
 
