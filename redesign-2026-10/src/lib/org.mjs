@@ -2,14 +2,6 @@ import { ADDRESS_HTML, BOOK, CAPSULE, OPT_OUT_FLOW, SIGN_IN, price } from "./cop
 import { ORG_ID, TALLY_FORM_IDS, bcorpBadge, figure, formSlot, picture } from "./render.mjs";
 import { CREATIVE_SENTENCE, ORG_HERO_SIZES, STEP_ARROWS, orgHero } from "./heroes.mjs";
 
-function editions() {
-  return `<ul class="editions">
-    <li><p class="kicker">E-book</p><p>${price("$9.99")}</p><p>Launch pricing through 2026 (regular $14.99). A standalone digital edition.</p></li>
-    <li><p class="kicker">Paperback</p><p>${price("$19.99")}</p><p>Preorder, launch pricing through 2026 (regular $24.99). A standalone printed edition.</p></li>
-    <li><p class="kicker">Living Book</p><p>${price("$49")}</p><p>The digital book with updates each quarter through 2027 and 2028.</p></li>
-  </ul>`;
-}
-
 export function orgPages(images) {
   const shot = (key, opts = {}) => figure(images[key], opts);
   const preload = (key, sizes) => `<link rel="preload" as="image" href="${images[key].base}-${images[key].widths.at(-1)}.avif" type="image/avif" imagesrcset="${images[key].widths.map((w) => `${images[key].base}-${w}.avif ${w}w`).join(", ")}" imagesizes="${sizes}" fetchpriority="high">`;
@@ -594,7 +586,7 @@ export function orgPages(images) {
           <li>Licensing for individuals: Credtent's 15% on licenses it makes.</li>
           <li>Rights-Holder Licensing, for publishers and others who represent many creatives: the same 15%.</li>
         </ul>
-        <p class="note">A paid licensing plan for everyone is planned for 2027, once AI-company deals close. Anyone who starts paying for auditing by December 31, 2026 will not pay it for as long as they keep paying the auditing fee. Until then, licensing costs only Credtent's 15% on deals it makes.</p>
+        <p class="note">A paid licensing plan for everyone is planned for 2027. Anyone who starts paying for auditing by January 31, 2027 will not pay it for as long as they keep paying the auditing fee. Until then, licensing costs only Credtent's 15% on deals it makes.</p>
         <div class="btn-row"><a class="btn btn-ghost" href="https://credtent.com/pricing">See full pricing</a></div>
         <p>A work registered for opt-out can be made licensable later, with no retroactive fees. Moving a licensable work back to opt-out takes written notice, and under the Standard Corpus addendum it takes effect 120 days after Credtent receives the notice.</p>
       </div></section>`

@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { servedProblems } from "./check-launch.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const OUT = process.env.SITE_OUT ? path.resolve(process.env.SITE_OUT) : path.join(root, "sites");
@@ -138,11 +139,21 @@ test("standards: the packaging sentence is gone, no term reads as a fragment, an
   assert.equal(links(main).find((l) => l.label === "Browse the badges")?.href, "/badges/");
 });
 
+test("the auditing offer runs to January 31, 2027 Pacific, and from February 1 the launch check names both pages", () => {
+  const ended = (now) => ["com", "org"].flatMap((site) => files(path.join(OUT, site)).flatMap((f) => {
+    const rel = path.relative(path.join(OUT, site), f).split(path.sep).join("/");
+    return servedProblems(site, rel, fs.readFileSync(f, "utf8"), now).filter((p) => p.id === "offer-date-past" && !p.held).map(() => `${site}/${rel}`);
+  })).sort();
+  assert.deepEqual(ended(new Date("2027-02-01T07:59:00Z")), []);
+  assert.deepEqual(ended(new Date("2027-02-01T08:00:00Z")), ["com/pricing/index.html", "org/guides/ai-training-data-licensing/index.html"]);
+});
+
 test("company map: links show site names, each one distinct and kept on one line", () => {
   const { main } = page("com", "guides/ai-training-data-licensing-companies");
   const tables = main.match(/<table\b[\s\S]*?<\/table>/g).join("\n");
   const shown = links(tables);
-  assert.equal(shown.length, 22);
+  assert.equal(shown.length, 21);
+  assert.match(read("com", "guides/ai-training-data-licensing-companies"), /"numberOfItems":16,/);
   assert.deepEqual(shown.filter((l) => /^https?:|^www\.|\/$/.test(l.label)).map((l) => l.label), []);
   assert.equal(new Set(shown.map((l) => l.label)).size, shown.length);
   // Table cells may break anywhere, so a name without this splits inside a word ("wirestock.i" / "o").

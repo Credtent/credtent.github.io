@@ -199,9 +199,14 @@ test("pricing: every plan card ends in the same kind of button, with its label a
   for (const card of cards) assert.match(card.replace(/<\/?span\b[^>]*>/g, ""), /<div class="btn-row"><a class="btn[^>]*>[^<]*<\/a><\/div><\/article>$/);
 });
 
-test("the dated book-price note is gone, and the book prices are unchanged", () => {
-  for (const [path] of pages) lacks(path, "Prices are from collaborithmic.com");
-  for (const price of ["US$9.99", "US$19.99", "US$49"]) has("/about", price);
+test("the book shows its editions and one link to its own site, and no price (EB 2026-12-24)", () => {
+  for (const [path] of pages) for (const gone of ["Prices are from collaborithmic.com", "9.99", "14.99", "24.99", "Launch pricing", "launch pricing", "What does the book cost?"]) lacks(path, gone);
+  for (const path of ["/about", "/pricing"]) {
+    const list = mainOf(path).match(/<ul class="editions">[\s\S]*?<\/ul>/)[0];
+    assert.equal(textOf(list), "E-book A standalone digital edition. Paperback Preorder. A standalone printed edition. Living Book The digital book with updates each quarter through 2027 and 2028.");
+    assert.doesNotMatch(list, /\$|class="price"/);
+    assert.deepEqual(linkTo(path, "Explore the book").map((l) => l.href), ["https://collaborithmic.com/"]);
+  }
 });
 
 test("content owners: service data for search repeats the page and states no price", () => {
@@ -213,8 +218,12 @@ test("content owners: service data for search repeats the page and states no pri
 });
 
 test("plan names, dates and representation terms are unchanged", () => {
-  has("/pricing", "Start paying by December 31, 2026, and you will not pay the paid licensing plan planned for 2027 for as long as you keep paying the auditing fee.");
-  has("/pricing", "A paid licensing plan for everyone is planned for 2027, once AI-company deals close.");
+  // EB 2026-12-24: the auditing offer runs to January 31, 2027, and the plan sentence ends after "2027".
+  const OFFER = "Start paying by January 31, 2027, and you will not pay the paid licensing plan planned for 2027 for as long as you keep paying the auditing fee.";
+  const PLAN = "A paid licensing plan for everyone is planned for 2027. Anyone who starts paying for auditing by January 31, 2027 will not pay it for as long as they keep paying the auditing fee.";
+  assert.equal(text("/pricing").split(OFFER).length - 1, 2, "both Opt-Out Premium cards carry the offer");
+  assert.equal(text("/pricing").split(PLAN).length - 1, 3, "the licensing card and two answers carry the plan sentence");
+  for (const [path] of pages) for (const gone of ["December 31, 2026", "deals close."]) lacks(path, gone);
   has("/pricing", "Listing in the Credtent marketplace");
   has("/content-owners", "It holds only limited representation rights for AI licensing, and you can end them at any time.");
   has("/content-owners", "Exclusions by licensee or by whole category");

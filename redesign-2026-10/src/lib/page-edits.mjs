@@ -26,7 +26,6 @@ const COMPANY_MAP_SITES = [
   "https://www.humannative.ai/",
   "https://www.withprotege.ai/",
   "https://calliopenetworks.ai/",
-  "https://www.troveo.ai/",
   "https://wirestock.io/",
   "https://www.createdbyhumans.ai/",
   "https://submit.shutterstock.com/help/en/articles/10594694-shutterstock-data-licensing-and-the-contributor-fund",
