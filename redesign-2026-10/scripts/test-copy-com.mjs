@@ -123,6 +123,7 @@ test("both citation buttons open the AI-company form", () => {
 test("the fictional source line is plain text", () => {
   has("/citation-licensing", "Read the original source");
   assert.equal(linkTo("/citation-licensing", "Read the original source").length, 0);
+  assert.match(mainOf("/citation-licensing"), /<blockquote>[\s\S]*Read the original source[\s\S]*<\/blockquote>/);
 });
 
 test("C13: the contact button says what it does", () => {
@@ -134,6 +135,15 @@ test("contact: the address panel sits beside the AI-company form, in the content
   assert.equal(html.match(/class="contact-panel"/g)?.length, 1);
   const order = ['id="ai-licensing"', 'id="content-partners"', 'class="contact-panel"', 'id="other"'].map((s) => html.indexOf(s));
   assert.ok(order.every((at, i) => at > 0 && (i === 0 || at > order[i - 1])), `order: ${order}`);
+});
+
+test("contact: the short form fills the width, and the licensing card does not stretch when its form is blocked", () => {
+  const html = mainOf("/contact");
+  assert.match(html, /<div id="other"[^>]*>\s*<h2>/);
+  const form = html.match(/<form class="form"[^>]*data-subject="Credtent inquiry"[^>]*>/)[0];
+  assert.match(form, /style="grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,420px\),1fr\)\)"/);
+  assert.deepEqual([...html.matchAll(/ name="(\w+)"/g)].map((m) => m[1]), ["name", "email", "topic", "message"]);
+  assert.match(html, /<div id="ai-licensing" style="align-self:start">/);
 });
 
 test("C14: the certified publisher page promises no public registry record", () => {

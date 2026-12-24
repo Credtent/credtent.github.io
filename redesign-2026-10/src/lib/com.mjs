@@ -368,8 +368,8 @@ export function comPages(images) {
         <blockquote>
           <p>The full report examines how independent studios develop new audiences and sustain their creative work.</p>
           <p class="small">103 characters shown. Licensed source excerpt. Example Publisher / The Studio Report.</p>
+          <p>Read the original source</p>
         </blockquote>
-        <p>Read the original source</p>
         <p>Anything the AI adds appears apart from the publisher's licensed words.</p>
         <div class="grid-3" style="margin-top:20px">
           <article class="card"><h3>Display and attribution</h3><p>Specify excerpt limits, source naming, visible source links, and permitted media.</p></article>
@@ -625,7 +625,7 @@ export function comPages(images) {
       ],
       main: `<section class="section section-white"><div class="wrap">
         <div class="grid-2">
-          <div id="ai-licensing">
+          <div id="ai-licensing" style="align-self:start">
             <h2>AI companies</h2>
             <p>Licensing inquiry for teams training models or using licensed work in AI answers.</p>
             ${tallyEmbed({ id: "BzbXK7", title: "AI Company Licensing Inquiry" })}
@@ -644,27 +644,27 @@ export function comPages(images) {
             </dl>
           </div>
         </div>
-        <div class="grid-2" id="other" style="margin-top:36px">
-          <div>
-            <h2>Valuation, citation licensing, or another question</h2>
+        <div id="other" style="margin-top:44px">
+          <h2>Valuation, citation licensing, or another question</h2>
+          ${inquiryForm({
+            subject: "Credtent inquiry",
+            submitLabel: "Open in email",
+            note: "Sending opens your email app.",
+            // Two columns when there is room, one on a phone.
+            style: "grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))",
+            fields: `<div style="display:grid;gap:14px">
+            <label>Name <input name="name" type="text" autocomplete="name" required></label>
+            <label>Email <input name="email" type="email" autocomplete="email" required></label>
+            <label>Topic
+              <select name="topic">
+                <option>Valuation</option>
+                <option>Citation licensing</option>
+                <option>Something else</option>
+              </select>
+            </label>
           </div>
-          <div>
-            ${inquiryForm({
-              subject: "Credtent inquiry",
-              submitLabel: "Open in email",
-              note: "Sending opens your email app.",
-              fields: `<label>Name <input name="name" type="text" autocomplete="name" required></label>
-          <label>Email <input name="email" type="email" autocomplete="email" required></label>
-          <label>Topic
-            <select name="topic">
-              <option>Valuation</option>
-              <option>Citation licensing</option>
-              <option>Something else</option>
-            </select>
-          </label>
-          <label>Message <textarea name="message" required></textarea></label>`
-            })}
-          </div>
+          <label style="grid-template-rows:auto 1fr">Message <textarea name="message" required></textarea></label>`
+          })}
         </div>
       </div></section>`
     },
