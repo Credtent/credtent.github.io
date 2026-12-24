@@ -26,6 +26,8 @@ const decode = (s) => s.replace(/&nbsp;|&#160;/g, " ").replace(/&quot;/g, '"').r
 const text = (html) => decode(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").replace(/ ([.,;:?])/g, "$1").trim();
 const mainOf = (html) => html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
 const count = (haystack, needle) => haystack.split(needle).length - 1;
+// Order is checked on the words, not the markup, so a heading level or a wrapped term cannot break it.
+const comesBefore = (words, first, second) => words.includes(first) && words.includes(second) && words.indexOf(first) < words.indexOf(second);
 const page = (site, name) => {
   const html = read(site, name);
   const main = mainOf(html);
@@ -76,11 +78,11 @@ test("wording that must not move is still word for word", () => {
 });
 
 test("home: the licensing route is in the upper half, and the audit section leads to Opt-Out Premium", () => {
-  const { main } = page("org", "");
-  assert.equal(count(text(main), "Would you rather license your work and be paid for it? See how licensing works."), 1);
+  const { main, text: words } = page("org", "");
+  assert.equal(count(words, "Would you rather license your work and be paid for it? See how licensing works."), 1);
   const route = links(main).find((l) => l.label === "See how licensing works");
   assert.equal(route?.href, "https://credtent.com/content-owners");
-  assert.ok(main.indexOf("Would you rather license") < main.indexOf("How your opt-out works"), "the licensing route is too far down");
+  assert.ok(comesBefore(words, "Would you rather license", "How your opt-out works"), "the licensing route is too far down");
   const premium = main.match(/<section class="section" id="premium">[\s\S]*?<\/section>/)[0];
   assert.ok(links(premium).some((l) => l.href === "/premium"), "the audit section does not link to /premium");
 });
@@ -92,7 +94,7 @@ test("Creative Consent: pages that wait for the platform list and the guide say 
 
   const status = "The platform list and the guide are in preparation.";
   const consent = page("org", "creative-consent");
-  assert.ok(consent.main.includes(status) && consent.main.indexOf(status) < consent.main.indexOf("Full Protection</h3>"), "the status is not near the top");
+  assert.ok(comesBefore(consent.text, status, "Your work is protected by default"), "the status is not near the top");
 
   const list = page("org", "creative-consent/platforms");
   assert.ok(list.text.includes("The platform list is in preparation. It will show each platform's policy, the choices it offers, and its Creative Consent label."));
