@@ -12,7 +12,7 @@ function editions() {
 
 function bookBand() {
   return `<section class="section">
-    <div class="wrap split">
+    <div class="wrap">
       <div>
         <p class="eyebrow">The Collaborithmic Age</p>
         <h2>Understand how creativity and AI can work together.</h2>
@@ -20,11 +20,13 @@ function bookBand() {
         <div class="btn-row"><a class="btn" href="${BOOK}">Explore the book</a></div>
         ${editions()}
       </div>
-      <div>
-        <p>Prices are from collaborithmic.com as of November 10, 2026.</p>
-      </div>
     </div>
   </section>`;
+}
+
+// The free opt-out, one line under the opening buttons. It sits on the navy band, so the link is white.
+function optOutLine(style) {
+  return `<p style="${style}"><a href="https://credtent.org/opt-out" style="color:#fff">Just want to opt out? It is free.</a></p>`;
 }
 
 function serviceNode(id, name, description) {
@@ -36,6 +38,9 @@ function serviceNode(id, name, description) {
     description
   };
 }
+
+// The content-owner page's opening line, repeated in its service data for search.
+const CONTENT_OWNERS = "Credtent licenses work from authors, musicians, filmmakers, publishers, studios, archives, and data providers to AI companies, within limits the owner sets.";
 
 export function comPages(images) {
   const hero = (key, opts = {}) => figure(images[key], { priority: !!opts.priority, sizes: opts.sizes || "(min-width: 1000px) 520px, 100vw", className: "shot" });
@@ -57,7 +62,7 @@ export function comPages(images) {
       heroHtml: comHero(images, {
         eyebrow: "Connecting creativity and AI",
         lede: "Credtent helps content owners and AI companies agree on how AI may use creative work, what that work is worth, and how its owners are paid.",
-        actions: `<a class="btn" href="${SIGN_UP}">Sign up</a><a class="btn btn-ghost" href="/contact">Contact us</a>`
+        actions: `<a class="btn" href="${SIGN_UP}">Sign up</a><a class="btn btn-ghost" href="/contact">Contact us</a>${optOutLine("flex-basis:100%;margin:4px 0 0")}`
       }),
       disclosures: [
         "Training and display permissions are agreed separately, and source visits are not guaranteed.",
@@ -99,8 +104,7 @@ export function comPages(images) {
         <div class="wrap">
           <p class="eyebrow">Content valuation</p>
           <h2>Understand your content's value. Explore your licensing options.</h2>
-          <p class="lede">Credtent assesses what your content is worth for AI licensing, so you start a price conversation with evidence.</p>
-          <p>A baseline valuation comes when you register on Credtent. An optional paid custom valuation goes deeper into your catalog, its evidence, and its intended use.</p>
+          <p class="lede">A paid custom valuation assesses what your content is worth for AI licensing, so you start a price conversation with evidence. The free Baseline counts the works you add and does not say what they are worth.</p>
           <h3 style="margin-top:28px">The Burgess-Buckwalter methodology, the Credtent Universal Content Valuation System</h3>
           ${diagramHtml()}
           <div class="btn-row"><a class="btn" href="/valuation">Request a valuation</a></div>
@@ -138,14 +142,15 @@ export function comPages(images) {
     },
     {
       path: "/content-owners",
-      title: "For content owners | Credtent",
+      title: "License Your Content to AI Companies | Credtent",
       description: "Choose what to license, agree terms, and get paid. Valuation can stand on its own.",
       eyebrow: "Content owners",
       h1: "Choose what to license, agree on terms, get paid.",
-      capsule: "Credtent licenses work from authors, publishers, studios, archives, and data providers to AI companies, within limits the owner sets.",
+      capsule: CONTENT_OWNERS,
       crumbs: [{ name: "Content owners", href: "https://credtent.com/content-owners" }],
       crumbName: "Content owners",
-      actions: `<div class="btn-row"><a class="btn" href="${CONTENT_PARTNER_INQUIRY}">Talk with us</a><a class="btn btn-ghost" href="${SIGN_UP}">Sign up</a></div>`,
+      extraLd: [serviceNode("https://credtent.com/content-owners#service", "Licensing for content owners", CONTENT_OWNERS)],
+      actions: `<div class="btn-row"><a class="btn" href="${CONTENT_PARTNER_INQUIRY}">Talk with us</a><a class="btn btn-ghost" href="${SIGN_UP}">Sign up</a></div>${optOutLine("margin:16px 0 0")}`,
       media: hero("editor", { priority: true }),
       preload: preload("editor"),
       faq: [
@@ -193,13 +198,13 @@ export function comPages(images) {
       </div></section>
       <section class="section"><div class="wrap">
         <p class="eyebrow">How it works</p>
-        <h2>Four steps from catalog to royalties.</h2>
+        <h2>Four steps from catalog to payment.</h2>
         <p class="lede">Register once, and earn on every deal Credtent closes for your catalog.</p>
         <div class="steps" style="margin-top:24px">
           <article class="step"><p class="kicker">01</p><h3>Submit your catalog</h3><p>Share catalog metadata, proof of ownership, and your licensing terms, with bulk intake for large catalogs.</p></article>
           <article class="step"><p class="kicker">02</p><h3>Provenance certification</h3><p>Credtent verifies ownership, adds Creative Origin certification, and tags your content so AI buyers can find it.</p></article>
           <article class="step"><p class="kicker">03</p><h3>Credtent licenses your work</h3><p>Credtent brings your content to AI companies.</p><p class="note">You set limits by vertical, use case, and type of application, and Credtent licenses within those limits.</p></article>
-          <article class="step"><p class="kicker">04</p><h3>Royalties are paid</h3><p>Credtent pays your share each quarter, within 30 days after the quarter ends, with a statement for each payment.</p></article>
+          <article class="step"><p class="kicker">04</p><h3>You are paid</h3><p>Credtent pays your share each quarter, within 30 days after the quarter ends, with a statement for each payment.</p></article>
         </div>
       </div></section>
       <section class="section section-white"><div class="wrap prose">
@@ -211,14 +216,14 @@ export function comPages(images) {
     },
     {
       path: "/ai-companies",
-      title: "For AI companies | Credtent",
+      title: "License Content for AI Training and Citation | Credtent",
       description: "Credtent arranges AI training and AI answer licenses for work that publishers, studios, archives, and data providers chose to offer, with a named manifest and disclosure pack.",
       eyebrow: "AI Companies",
       h1: "Find content for training and AI citation rights.",
       capsule: "Credtent arranges AI training and AI answer licenses for work that publishers, studios, archives, and data providers chose to offer, with a named manifest and disclosure pack.",
       lede: "One standard contract and one NDA give you access to many rights holders.",
       crumbs: [{ name: "AI companies", href: "https://credtent.com/ai-companies" }],
-      actions: `<div class="btn-row"><a class="btn" href="/contact">Schedule a licensing call</a><a class="btn btn-ghost" href="#how-it-works">See how it works</a></div>`,
+      actions: `<div class="btn-row"><a class="btn" href="/contact#ai-licensing">Request a licensing call</a><a class="btn btn-ghost" href="#how-it-works">See how it works</a></div>`,
       media: hero("aiTeam", { priority: true }),
       preload: preload("aiTeam"),
       extraLd: [serviceNode("https://credtent.com/ai-companies#service", "Licensing for AI companies", CAPSULE.training)],
@@ -288,9 +293,9 @@ export function comPages(images) {
       <section class="section section-tint">
         <div class="wrap">
           <p class="eyebrow">Start the conversation</p>
-          <h2>Book a 20-minute licensing call.</h2>
+          <h2>Request a 20-minute licensing call.</h2>
           <p class="lede">Tell us what you are building and which content you need. We aim to send a proposal within 5 business days.</p>
-          <div class="btn-row"><a class="btn" href="/contact">Book a licensing call</a></div>
+          <div class="btn-row"><a class="btn" href="/contact#ai-licensing">Request a licensing call</a></div>
         </div>
       </section>`
     },
@@ -312,7 +317,7 @@ export function comPages(images) {
         <article class="card"><h3>Content valuation</h3><p>A valuation gives qualitative context for a pricing conversation.</p><p><a href="/valuation">Explore content valuation</a></p></article>
         <article class="card"><h3>AI training licensing</h3><p>License a defined set of works for model training, with documented origins.</p><p><a href="/ai-training">Explore training licensing</a></p></article>
         <article class="card"><h3>Citation licensing</h3><p>License how your work appears in AI answers, with excerpt limits, credit, and payment.</p><p><a href="/citation-licensing">Explore citation licensing</a></p></article>
-        <article class="card"><h3>Auditing</h3><p>Every plan for creatives and content owners, except the free opt-out, enrolls their works in Credtent's periodic AI model audits.</p><p><a href="https://credtent.org/resources/auditing">Read how auditing works</a></p></article>
+        <article class="card"><h3>Auditing</h3><p>Opt-Out Premium enrolls works in Credtent's periodic AI model audits. Licensing does not include audits.</p><p><a href="https://credtent.org/resources/auditing">Read how auditing works</a></p></article>
         </div>
       </div></section>`
     },
@@ -323,7 +328,7 @@ export function comPages(images) {
       eyebrow: "Your content in AI answers",
       h1: "More control over your content in AI answers.",
       capsule: CAPSULE.citation,
-      actions: `<div class="btn-row"><a class="btn" href="/contact#other">Talk about citation licensing</a></div>`,
+      actions: `<div class="btn-row"><a class="btn" href="/contact#ai-licensing">Talk about citation licensing</a></div>`,
       media: hero("citation", { priority: true, sizes: "(min-width: 1000px) 560px, 100vw" }),
       preload: preload("citation"),
       crumbs: [{ name: "Citation licensing", href: "https://credtent.com/citation-licensing" }],
@@ -343,7 +348,7 @@ export function comPages(images) {
         <h2>Make the relationship explicit.</h2>
         <div class="grid-2" style="margin-top:24px">
           <article class="card"><h3>For creatives</h3><p>Agree on attribution, excerpts, and compensation, and tell AI companies how you want your work used.</p><p><a href="/content-owners">Explore your options</a></p></article>
-          <article class="card"><h3>For AI companies</h3><p>Secure clear permissions, provide accurate attribution, agree compensation, and respond to creative notices.</p><p><a href="/contact#other">Talk about citation licensing</a></p></article>
+          <article class="card"><h3>For AI companies</h3><p>Secure clear permissions, provide accurate attribution, agree compensation, and respond to creative notices.</p><p><a href="/contact#ai-licensing">Talk about citation licensing</a></p></article>
         </div>
       </div></section>
       <section class="section section-white"><div class="wrap">
@@ -363,8 +368,8 @@ export function comPages(images) {
         <blockquote>
           <p>The full report examines how independent studios develop new audiences and sustain their creative work.</p>
           <p class="small">103 characters shown. Licensed source excerpt. Example Publisher / The Studio Report.</p>
+          <p>Read the original source</p>
         </blockquote>
-        <p><a href="/contact">Read the original source</a></p>
         <p>Anything the AI adds appears apart from the publisher's licensed words.</p>
         <div class="grid-3" style="margin-top:20px">
           <article class="card"><h3>Display and attribution</h3><p>Specify excerpt limits, source naming, visible source links, and permitted media.</p></article>
@@ -386,8 +391,8 @@ export function comPages(images) {
       extraLd: [serviceNode("https://credtent.com/valuation#service", "Content valuation", CAPSULE.valuation)],
       faq: [
         { q: "Is a valuation a price?", a: "No. An estimate is not a transaction price or an industry standard, and the parties agree on the final price." },
-        { q: "What is the difference between baseline and custom?", a: "A baseline valuation comes when content is added. An optional paid custom valuation goes deeper into the catalog, its evidence, and its intended use." },
-        { q: "Will I see a numeric score?", a: "No. The diagram shows qualitative inputs only. Credtent does not publish weights, scores, or valuation figures." }
+        { q: "What is the difference between baseline and custom?", a: "The Baseline is a free count of your works. The paid custom valuation looks at the catalog, its evidence, and its intended use." },
+        { q: "Will I see a numeric score?", a: "No. The diagram shows qualitative inputs only, and Credtent does not publish weights or scores." }
       ],
       main: `<section class="section section-white"><div class="wrap grid-3">
         <article class="card"><h3>Start informed.</h3><p>Assess your work and intended use before discussing pricing and permissions.</p></article>
@@ -395,7 +400,7 @@ export function comPages(images) {
         <article class="card"><h3>Explore more options.</h3><p>Evaluate additional licensing possibilities and how they fit your existing agreements.</p></article>
       </div></section>
       <section class="section"><div class="wrap grid-2">
-        <article class="card"><h3>Baseline valuation</h3><p>Credtent provides a baseline valuation when content is added.</p></article>
+        <article class="card"><h3>Baseline valuation</h3><p>The free Baseline counts the works you add. It does not say what they are worth.</p></article>
         <article class="card"><h3>Paid custom valuation</h3><p>This optional assessment goes deeper into your catalog, its evidence, its intended AI use, and the questions you need answered.</p><p><a href="/contact#other">Discuss a custom assessment</a></p></article>
       </div></section>
       <section class="section section-white"><div class="wrap">
@@ -596,16 +601,13 @@ export function comPages(images) {
         <div class="btn-row"><a class="btn" href="/ai-companies">AI companies</a><a class="btn btn-ghost" href="/content-owners">Content partners</a><a class="btn btn-ghost" href="https://app.credtent.org/inquiries/investor">Investors</a><a class="btn btn-ghost" href="/contact">Contact Credtent</a></div>
       </div></section>
       <section class="section section-tint" id="collaborithmic-age">
-        <div class="wrap split">
+        <div class="wrap">
           <div>
             <p class="eyebrow">The Collaborithmic Age</p>
             <h2>Understand how creativity and AI can work together.</h2>
             <p class="lede">Written by Credtent CEO E.R. Burgess, the book draws on his years of content valuation and two and a half years developing full-cycle AI licensing to explore how to use AI, how to understand the value of your work, and how to keep your creative skills and judgment strong.</p>
             <div class="btn-row"><a class="btn" href="https://collaborithmic.com/">Explore the book</a></div>
             ${editions()}
-          </div>
-          <div>
-            <p>Prices are from collaborithmic.com as of November 10, 2026.</p>
           </div>
         </div>
       </section>`
@@ -623,53 +625,59 @@ export function comPages(images) {
       ],
       main: `<section class="section section-white"><div class="wrap">
         <div class="grid-2">
-          <div id="ai-licensing">
+          <div id="ai-licensing" style="align-self:start">
             <h2>AI companies</h2>
             <p>Licensing inquiry for teams training models or using licensed work in AI answers.</p>
             ${tallyEmbed({ id: "BzbXK7", title: "AI Company Licensing Inquiry" })}
           </div>
-          <div id="content-partners">
-            <h2>Content owners</h2>
-            <p>Tell us about your catalog, the rights you hold, and the uses you want to offer.</p>
-            <div class="btn-row"><a class="btn" href="${CONTENT_PARTNER_INQUIRY}">Talk with us</a></div>
+          <div>
+            <div id="content-partners">
+              <h2>Content owners</h2>
+              <p>Tell us about your catalog, the rights you hold, and the uses you want to offer.</p>
+              <div class="btn-row"><a class="btn" href="${CONTENT_PARTNER_INQUIRY}">Talk with us</a></div>
+            </div>
+            <dl class="contact-panel" style="margin-top:22px">
+              <dt>Email</dt>
+              <dd><a href="mailto:hello@credtent.org">hello@credtent.org</a></dd>
+              <dt>Mail</dt>
+              <dd>${ADDRESS_HTML}</dd>
+            </dl>
           </div>
         </div>
-        <div class="grid-2" id="other" style="margin-top:36px">
-          <div>
-            <h2>Valuation, citation licensing, or another question</h2>
-            ${inquiryForm({
-              subject: "Credtent inquiry",
-              submitLabel: "Send",
-              note: "Sending opens your email app.",
-              fields: `<label>Name <input name="name" type="text" autocomplete="name" required></label>
-          <label>Email <input name="email" type="email" autocomplete="email" required></label>
-          <label>Topic
-            <select name="topic">
-              <option>Valuation</option>
-              <option>Citation licensing</option>
-              <option>Something else</option>
-            </select>
-          </label>
-          <label>Message <textarea name="message" required></textarea></label>`
-            })}
+        <div id="other" style="margin-top:44px">
+          <h2>Valuation, citation licensing, or another question</h2>
+          ${inquiryForm({
+            subject: "Credtent inquiry",
+            submitLabel: "Open in email",
+            note: "Sending opens your email app.",
+            // Two columns when there is room, one on a phone.
+            style: "grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))",
+            fields: `<div style="display:grid;gap:14px">
+            <label>Name <input name="name" type="text" autocomplete="name" required></label>
+            <label>Email <input name="email" type="email" autocomplete="email" required></label>
+            <label>Topic
+              <select name="topic">
+                <option>Valuation</option>
+                <option>Citation licensing</option>
+                <option>Something else</option>
+              </select>
+            </label>
           </div>
-          <dl class="contact-panel">
-            <dt>Email</dt>
-            <dd><a href="mailto:hello@credtent.org">hello@credtent.org</a></dd>
-            <dt>Mail</dt>
-            <dd>${ADDRESS_HTML}</dd>
-          </dl>
+          <label style="grid-template-rows:auto 1fr">Message <textarea name="message" required></textarea></label>`
+          })}
         </div>
       </div></section>`
     },
     {
       path: "/pricing",
-      title: "Pricing | Credtent",
+      title: "Credtent Pricing: Standard 85/15 Terms, Free Opt-Out",
       description: "Custom licensing for AI companies, standard 85/15 revenue terms for content partners, a free opt-out for creatives, and published plan prices.",
       eyebrow: "Pricing",
       h1: "Pricing that scales with you.",
       capsule: "AI companies license through custom agreements priced per deal. Creatives can opt out for free, and anyone can license through Credtent for Credtent's 15% on deals it makes. Auditing is US$49 a year for an individual or from US$299 a year for an organization.",
       crumbs: [{ name: "Pricing", href: "https://credtent.com/pricing" }],
+      // Section ids differ from the contact page's: refine.css draws #ai-licensing and #content-partners as panels.
+      actions: `<div class="btn-row"><a class="btn btn-ghost" href="#for-ai-companies">AI companies</a><a class="btn btn-ghost" href="#for-content-partners">Content partners</a><a class="btn btn-ghost" href="#for-individual-creatives">Individual creatives</a></div>`,
       faq: [
         { q: "How much does Credtent cost?", a: "It depends on which side of the market you are on. AI companies pay for custom licensing priced per deal, and content partners earn a share of each deal under Credtent's standard terms. Creatives can opt out for free. A paid licensing plan for everyone is planned for 2027, once AI-company deals close. Anyone who starts paying for auditing by December 31, 2026 will not pay it for as long as they keep paying the auditing fee. Until then, licensing costs only Credtent's 15% on deals it makes. Auditing is Opt-Out Premium, US$49 a year for an individual or from US$299 a year for an organization, scaling with catalog size." },
         { q: "How much does Credtent cost for AI companies?", a: "There is no fixed public price. Licenses are custom agreements scoped to the content, the license type, and the size of the organization, and each one includes a disclosure pack. Pricing is set in a scoping conversation, not from a rate card." },
@@ -678,7 +686,7 @@ export function comPages(images) {
         { q: "What does licensing cost for individual creatives?", a: "A paid licensing plan for everyone is planned for 2027, once AI-company deals close. Anyone who starts paying for auditing by December 31, 2026 will not pay it for as long as they keep paying the auditing fee. Until then, licensing costs only Credtent's 15% on deals it makes. Licensing does not include auditing; that is Opt-Out Premium, US$49 a year for an individual. Rights holders who publish or represent many creatives use Rights-Holder Licensing on the same terms." },
         { q: "What does the book cost?", a: "On collaborithmic.com the e-book is US$9.99 and the paperback preorder is US$19.99, both launch pricing through 2026, and the Living Book is US$49." }
       ],
-      main: `<section class="section section-white"><div class="wrap">
+      main: `<section class="section section-white" id="for-ai-companies"><div class="wrap">
         <p class="eyebrow">AI companies</p>
         <h2>Licensing scoped to the deal.</h2>
         <p class="lede">Each license is priced to the deal, and every license includes a disclosure pack.</p>
@@ -687,31 +695,32 @@ export function comPages(images) {
           <article class="card"><h3>License type</h3><p>Each license is scoped to the named collection and use. A disclosure pack is included.</p></article>
           <article class="card"><h3>Organization type</h3><p>Startups, growth-stage companies, and frontier labs are priced differently.</p></article>
         </div>
-        <div class="btn-row"><a class="btn" href="/contact#ai-licensing">Schedule a licensing call</a></div>
+        <div class="btn-row"><a class="btn" href="/contact#ai-licensing">Request a licensing call</a></div>
       </div></section>
-      <section class="section"><div class="wrap">
+      <section class="section" id="for-content-partners"><div class="wrap">
         <p class="eyebrow">Content partners</p>
         <h2>Content partners earn on each deal Credtent closes.</h2>
         <p class="lede">Your tier sets the level of service and support.</p>
         <p class="note">Under standard terms, you receive 85% of each deal we close. The Terms of Service list the costs and taxes deducted before payment.</p>
         <div class="grid-3" style="margin-top:24px">
-          <article class="card"><p class="kicker">For individual rights holders</p><h3>Starter Partner</h3><p><span class="price">85/15</span></p><ul><li>Catalog registration and provenance certification</li><li>Matching with AI companies</li><li>Quarterly payment of license fees</li><li>A statement with every payment</li><li>Periodic AI model audits available with Opt-Out Premium, from US$299 a year</li></ul><p><a href="https://app.credtent.org/inquiries/content-partner">Contact us</a></p></article>
-          <article class="card"><p class="kicker">For guilds, publishers, and studios</p><h3>Organization License</h3><p>Standard <span class="price">85/15</span>, with added services</p><ul><li>Everything in Starter Partner</li><li>Bulk catalog intake and metadata tools</li><li>Priority deal placement</li><li>A dedicated account manager</li><li>Audit-ready reporting on demand</li></ul><p><a href="https://app.credtent.org/inquiries/content-partner">Talk with us</a></p></article>
-          <article class="card"><p class="kicker">For large catalogs and data providers</p><h3>Enterprise</h3><p><span class="price">Custom</span></p><ul><li>Everything in Organization License</li><li>Custom delivery planning with your team</li><li>Fully bespoke onboarding</li></ul><p><a href="https://app.credtent.org/inquiries/content-partner">Contact us</a></p></article>
+          <article class="card"><p class="kicker">For individual rights holders</p><h3>Starter Partner</h3><p><span class="price">85/15</span></p><ul><li>Catalog registration and provenance certification</li><li>Matching with AI companies</li><li>Quarterly payment of license fees</li><li>A statement with every payment</li><li>Periodic AI model audits available with Opt-Out Premium: US$49 a year for an individual, or from US$299 a year for an organization</li></ul><div class="btn-row"><a class="btn" href="https://app.credtent.org/inquiries/content-partner">Contact us</a></div></article>
+          <article class="card"><p class="kicker">For guilds, publishers, and studios</p><h3>Organization License</h3><p>Standard <span class="price">85/15</span>, with added services</p><ul><li>Everything in Starter Partner</li><li>Bulk catalog intake and metadata tools</li><li>Priority deal placement</li><li>A dedicated account manager</li><li>Audit-ready reporting on demand</li></ul><div class="btn-row"><a class="btn" href="https://app.credtent.org/inquiries/content-partner">Talk with us</a></div></article>
+          <article class="card"><p class="kicker">For large catalogs and data providers</p><h3>Enterprise</h3><p><span class="price">Custom</span></p><ul><li>Everything in Organization License</li><li>Custom delivery planning with your team</li><li>Fully bespoke onboarding</li></ul><div class="btn-row"><a class="btn" href="https://app.credtent.org/inquiries/content-partner">Contact us</a></div></article>
         </div>
       </div></section>
-      <section class="section section-white"><div class="wrap">
+      <section class="section section-white" id="for-individual-creatives"><div class="wrap">
         <p class="eyebrow">Individual creatives</p>
         <h2>A free way to say no, and room to grow.</h2>
-        <p class="lede">Opt out for free, or choose a licensing plan and earn from the deals Credtent closes with AI companies.</p>
+        <p class="lede">Opt out for free, or license your work and earn from the deals Credtent closes with AI companies.</p>
         <div class="grid-4" style="margin-top:24px">
-          <article class="card"><p class="kicker">For every creative</p><h3>Opt-Out Free</h3><p><span class="price">US$0</span></p><p class="small">Credtent does not plan to charge for the free opt-out.</p><ul><li>Add your name and works to the opt-out list</li><li>Include your website or specific pages</li><li>Each opt-out notice recorded with its delivery date</li></ul><p><a href="https://credtent.org/opt-out">Get started</a></p></article>
-          <article class="card"><p class="kicker">For individual creatives who want audits</p><h3>Opt-Out Premium</h3><p><span class="price">US$49</span> a year</p><ul><li>Everything in Opt-Out Free</li><li>Works enrolled in periodic AI model audits</li><li>Early access to the licensing corpus</li><li>Start paying by December 31, 2026, and you will not pay the paid licensing plan planned for 2027 for as long as you keep paying the auditing fee.</li></ul><p><a href="https://credtent.org/premium">Read about Opt-Out Premium</a></p></article>
-          <article class="card"><p class="kicker">For rights holders who want audits</p><h3>Opt-Out Premium for rights holders</h3><p>From <span class="price">US$299</span> a year, scaling with catalog size</p><ul><li>Everything in Opt-Out Free</li><li>Works enrolled in periodic AI model audits</li><li>Does not include licensing</li><li>Start paying by December 31, 2026, and you will not pay the paid licensing plan planned for 2027 for as long as you keep paying the auditing fee.</li></ul><p><a href="https://credtent.org/premium">Read about Opt-Out Premium</a></p></article>
-          <article class="card"><p class="kicker">For individual creatives ready to license</p><h3>Licensing for individuals</h3><p><span class="price">15%</span> of licenses Credtent makes</p><ul class="small promo-terms"><li>A paid licensing plan for everyone is planned for 2027, once AI-company deals close. Anyone who starts paying for auditing by December 31, 2026 will not pay it for as long as they keep paying the auditing fee. Until then, licensing costs only Credtent's 15% on deals it makes.</li></ul><ul><li>Everything in Opt-Out Free</li><li>Upload your content</li><li>Content valuation</li><li>Listing in the Credtent marketplace</li></ul><p><a href="https://app.credtent.org/">Get started</a></p></article>
-          <article class="card"><p class="kicker">For publishers and representatives</p><h3>Rights-Holder Licensing</h3><p><span class="price">15%</span> of licenses Credtent makes, at any catalog size</p><ul><li>Everything in licensing for individuals</li><li>Bring in work by the creatives you publish or represent</li><li>Each creative is credited for their own work</li><li>Help from our team for larger catalogs</li></ul><p><a href="https://app.credtent.org/">Get started</a></p></article>
+          <article class="card"><p class="kicker">For every creative</p><h3>Opt-Out Free</h3><p><span class="price">US$0</span></p><p class="small">Credtent does not plan to charge for the free opt-out.</p><ul><li>Add your name and works to the opt-out list</li><li>Include your website or specific pages</li><li>Each opt-out notice recorded with its delivery date</li></ul><div class="btn-row"><a class="btn" href="https://credtent.org/opt-out">Get started</a></div></article>
+          <article class="card"><p class="kicker">For individual creatives who want audits</p><h3>Opt-Out Premium</h3><p><span class="price">US$49</span> a year</p><ul><li>Everything in Opt-Out Free</li><li>Works enrolled in periodic AI model audits</li><li>Early access to the licensing corpus</li><li>Start paying by December 31, 2026, and you will not pay the paid licensing plan planned for 2027 for as long as you keep paying the auditing fee.</li></ul><div class="btn-row"><a class="btn" href="https://credtent.org/premium">Read about Opt-Out Premium</a></div></article>
+          <article class="card"><p class="kicker">For rights holders who want audits</p><h3>Opt-Out Premium for rights holders</h3><p>From <span class="price">US$299</span> a year, scaling with catalog size</p><ul><li>Everything in Opt-Out Free</li><li>Works enrolled in periodic AI model audits</li><li>Does not include licensing</li><li>Start paying by December 31, 2026, and you will not pay the paid licensing plan planned for 2027 for as long as you keep paying the auditing fee.</li></ul><div class="btn-row"><a class="btn" href="https://credtent.org/premium">Read about Opt-Out Premium</a></div></article>
+          <article class="card"><p class="kicker">For individual creatives ready to license</p><h3>Licensing for individuals</h3><p><span class="price">15%</span> of licenses Credtent makes</p><ul class="small promo-terms"><li>A paid licensing plan for everyone is planned for 2027, once AI-company deals close. Anyone who starts paying for auditing by December 31, 2026 will not pay it for as long as they keep paying the auditing fee. Until then, licensing costs only Credtent's 15% on deals it makes.</li></ul><ul><li>Everything in Opt-Out Free</li><li>Upload your content</li><li>Content valuation</li><li>Listing in the Credtent marketplace</li></ul><div class="btn-row"><a class="btn" href="https://app.credtent.org/">Get started</a></div></article>
+          <article class="card"><p class="kicker">For publishers and representatives</p><h3>Rights-Holder Licensing</h3><p><span class="price">15%</span> of licenses Credtent makes, at any catalog size</p><ul><li>Everything in licensing for individuals</li><li>Bring in work by the creatives you publish or represent</li><li>Each creative is credited for their own work</li><li>Help from our team for larger catalogs</li></ul><div class="btn-row"><a class="btn" href="https://app.credtent.org/">Get started</a></div></article>
         </div>
         <p class="note">Opt-Out Premium enrolls works in Credtent's periodic AI model audits.</p>
+        <p class="note">Tabletop game companies (not video game companies) that Credtent has verified receive free auditing through December 31, 2027, which Credtent may extend.</p>
       </div></section>
       <section class="section"><div class="wrap">
         <div class="grid-2">
@@ -728,7 +737,7 @@ export function comPages(images) {
     },
     {
       path: "/faq",
-      title: "Corporate FAQ | Credtent",
+      title: "Credtent FAQ: AI Content Licensing Questions",
       description: "Answers for AI companies and content owners on licensing scope, documentation, and valuation limits.",
       eyebrow: "FAQ",
       h1: "Answers for companies and content owners.",
@@ -788,7 +797,6 @@ export function comPages(images) {
           <article class="card"><h3>Editorial process</h3><p>We review the full editorial workflow: assignment, drafting, editing, fact-checking, and publication.</p></article>
           <article class="card"><h3>AI use disclosed</h3><p>Any AI tools used in the process are identified and disclosed in the certification record.</p></article>
           <article class="card"><h3>Credtent's reviewers</h3><p>Credtent's reviewers carry out the review and record the result in your certification record.</p></article>
-          <article class="card"><h3>A public record</h3><p>Every badge links to a public certification record in the Credtent registry, so readers, buyers, and platforms can check it.</p></article>
           <article class="card"><h3>Annual renewal</h3><p>Renewal keeps the certification and its registry record current.</p></article>
         </div>
       </div></section>
@@ -806,7 +814,7 @@ export function comPages(images) {
         <div class="steps" style="margin-top:20px">
           <article class="step"><p class="kicker">01</p><h3>Submit your process</h3><p>Provide editorial process documentation, author or editor attestations, and your AI use policy.</p></article>
           <article class="step"><p class="kicker">02</p><h3>Expert review</h3><p>Credtent's reviewers check your documentation against the Creative Origin standard.</p></article>
-          <article class="step"><p class="kicker">03</p><h3>Certification decision</h3><p>You receive a detailed review letter, and certified organizations get a badge, a registry record, and display rights.</p></article>
+          <article class="step"><p class="kicker">03</p><h3>Certification decision</h3><p>You receive a detailed review letter, and certified organizations get a badge and display rights.</p></article>
           <article class="step"><p class="kicker">04</p><h3>Annual renewal</h3><p>Renewal keeps your certification current as standards change.</p></article>
         </div>
       </div></section>
