@@ -10,6 +10,7 @@ import { loadPrivateNames, findNames, nameLines, decodeAll, redactLine, binaryTe
 import { isBinary, readText, sha256, EM_DASH } from "./text-files.mjs";
 import { audienceWordOutsideCharter } from "./charter-quote.mjs";
 import { PRIVACY_DATE_PLACEHOLDER } from "../src/lib/privacy.mjs";
+import { UNFAIR_USE } from "../src/lib/search-data.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = path.resolve(ROOT, "..");
@@ -107,7 +108,7 @@ export function privacyDateProblem(html) {
 }
 export function staysNoindex(rel) {
   // standards/index.html: held out of the index until Vonnegut B9 to B12 are resolved (Niven 2026-11-10, drop-in 4).
-  return rel === "404.html" || rel.startsWith("parking/") || rel === "lws/index.html" || rel === "standards/index.html" || rel.startsWith("terms-of-service/upcoming/") ||
+  return rel === "404.html" || rel.startsWith("parking/") || rel === "lws/index.html" || rel === "standards/index.html" || rel === "creative-origin/index.html" || rel.startsWith("terms-of-service/upcoming/") ||
     /^resources\/(what-an-opt-out-can-do|how-to-read-platform-terms|use-ai-without-giving-up-judgment)\/index\.html$/.test(rel) ||
     /^creative-consent(\/(platforms|guide))?\/index\.html$/.test(rel);
 }
@@ -120,11 +121,11 @@ export const PRECONDITIONS = [
     why: "EB 2026-11-01: launch waits until Credtent's Auditor is running again (Premium copy says works are enrolled in periodic AI model audits). Set AUDITOR_RESUMED=YYYY-MM-DD, the date the first post-pause audit completed."
   }
 ];
-// EB rulings relayed 2026-11-02 ("Keep the claim", "Every paid tier", then "Yes, included"): the new site says every
-// plan for creatives and content owners except the free opt-out includes AI model audits, so launch waits until
-// every such signer is placed in an audit run: every catalog paid tier from Opt-Out Premium up (optout_premium,
-// optout_premium_rh, creator_licensing, rights_holder_licensing, game_industry), every contracted content partner
-// (Starter Partner, Organization License, Enterprise) and every org on a paying audit-tier flag. The audit
+// Which plans include AI model audits: Opt-Out Premium only (individuals and rights holders), apart from verified
+// tabletop game companies. The earlier note here said every paid plan did; that is no longer the rule. Launch waits
+// until every signer whose plan includes audits is placed in an audit run. This gate reads totals, not plan names: a
+// count that still takes in other paid plans asks for more signers to be placed, never fewer, so nothing below
+// changes with the rule. The audit
 // lane writes this attestation from Aegis; it is committed here before DNS (runbook) and holds counts only, because
 // this repo is public. It is enforced in production mode, which is what the cutover build runs
 // (npm run check:production); preview mode, the everyday CI run, only warns.
@@ -165,6 +166,55 @@ export function auditCoverageProblems(file = AUDIT_COVERAGE_FILE, now = new Date
   if (Number.isNaN(t)) out.push(`${rel} generatedAt is not a UTC timestamp (YYYY-MM-DDTHH:MM:SSZ)`);
   else if (t > now.getTime() + 5 * 60 * 1000) out.push(`${rel} generatedAt is in the future`);
   else if (now.getTime() - t > AUDIT_COVERAGE_MAX_AGE_HOURS * 3600 * 1000) out.push(`${rel} is stale: generatedAt is more than ${AUDIT_COVERAGE_MAX_AGE_HOURS} hours old`);
+  return out;
+}
+// ---------- Dates, placeholders and hosts that must not go live (2026-12-23) ----------
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const MONTH = "(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?";
+const LAST_DAY = new RegExp(`\\b(until|till|through|thru|by|before|ends?(?:\\s+on)?|expires?(?:\\s+on)?)\\s+(?:midnight\\s+(?:on\\s+)?|the\\s+end\\s+of\\s+)?(?:${MONTH}\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(20\\d\\d)|(\\d{1,2})\\s+${MONTH}\\s+(20\\d\\d)|${MONTH}\\s+(20\\d\\d)|(20\\d\\d))\\b`, "gi");
+const OFFER_WORD = /\b(pric(e|es|ed|ing)|pay(s|ing|ment)?|paid|offers?|discounts?|promo\w*|free|available|sign(s|ing)?[ -]?up|join|subscri\w+|enroll?\w*|fees?|costs?|rates?)\b|\$\s?\d/i;
+const pacificDay = (now) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+/**
+ * Last days of an offer that are already over, as YYYY-MM-DD: "by December 31, 2026", "through 2026", and the end
+ * dates in Offer search data. A date counts only near words about a price or signing up, so publication dates and
+ * dates in a history are left alone. The last day itself still counts, to midnight Pacific.
+ */
+export function offerDatesPast(raw, now = new Date(), rel = "index.html") {
+  const text = claimText(rel, raw).replace(/\s+/g, " ");
+  const today = pacificDay(now);
+  const past = new Set();
+  const day = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const month = (name) => MONTHS.indexOf(name.slice(0, 3).toLowerCase()) + 1;
+  for (const m of text.matchAll(LAST_DAY)) {
+    const end = m[2] ? day(m[4], month(m[2]), m[3]) : m[6] ? day(m[7], month(m[6]), m[5]) :
+      m[8] ? day(m[9], month(m[8]), new Date(Date.UTC(Number(m[9]), month(m[8]), 0)).getUTCDate()) : day(m[10], 12, 31);
+    if (end >= today) continue;
+    let near = text.slice(Math.max(0, m.index - 200), m.index + m[0].length + 100);
+    // "before" is also how a history reads, so there the words must be in the same sentence.
+    if (/^before/i.test(m[1])) near = (text.slice(0, m.index).split(/[.?!]\s/).pop() || "") + text.slice(m.index).split(/[.?!]\s/)[0];
+    if (OFFER_WORD.test(near)) past.add(end);
+  }
+  for (const m of raw.matchAll(/"(?:priceValidUntil|validThrough|availabilityEnds)"\s*:\s*"(\d{4}-\d{2}-\d{2})/g)) if (m[1] < today) past.add(m[1]);
+  return [...past].sort();
+}
+/**
+ * What a served file still carries that must not go live: an offer whose last day is over, a PENDING placeholder, or
+ * a link to a host the new sites no longer use. `held` marks the two known cases that stay as they are for now:
+ * the frozen /parking/lws page, and the effective date on the unlinked upcoming terms page before the terms change.
+ */
+export function servedProblems(siteId, rel, raw, now = new Date()) {
+  const out = [];
+  const lines = (re) => raw.split("\n").map((l, i) => (re.test(decode(l)) ? i + 1 : 0)).filter(Boolean).join(", ") || "0";
+  const past = offerDatesPast(raw, now, rel);
+  if (past.length) out.push({ id: "offer-date-past", held: siteId === "org" && rel === "parking/lws/index.html", detail: `an offer ended on ${past.join(", ")}` });
+  const PENDING = /(?<![A-Za-z])PENDING(?![A-Za-z])/;
+  const text = decode(unescapeText(raw));
+  if (PENDING.test(text)) {
+    const upcoming = !TERMS_SWAP && rel === `${UPCOMING_TERMS_PATH.slice(1)}/index.html`;
+    out.push({ id: "pending-text", held: upcoming && !PENDING.test(text.replaceAll(DATE_PLACEHOLDER.split(" ")[0], "")), detail: `PENDING text on line ${lines(PENDING)}` });
+  }
+  const HOSTS = /\/\/(registry|badges)\.credtent\.org(?![\w.-]*\w)/i;
+  if (HOSTS.test(text.replace(/\\\//g, "/"))) out.push({ id: "unlaunched-host-link", held: false, detail: `a registry.credtent.org or badges.credtent.org link on line ${lines(HOSTS)}` });
   return out;
 }
 // Old live URLs that must keep resolving on credtent.org after the DNS move (copied or 301'd).
@@ -469,6 +519,11 @@ export function run() {
         const found = findNames(raw, [`${site.id}/${rel}`], names);
         for (const line of found.length ? nameLines(raw, names, found) : []) fails.push(`${site.id}/${rel}:${line}: private-name`);
       }
+      for (const p of servedProblems(site.id, rel, raw)) {
+        // The privacy date has its own line below, which names the setting to change.
+        if (p.id === "pending-text" && rel === "privacy-policy/index.html" && !/PENDING/.test(raw.replaceAll(PRIVACY_DATE_PLACEHOLDER, ""))) continue;
+        (MODE === "production" && !p.held ? fails : warns).push(`${site.id}/${rel}: ${p.id}: ${p.detail}${p.held ? " (known, left as it is)" : ""}`);
+      }
       if (!rel.endsWith(".html")) continue;
       const noindex = /<meta name="robots" content="noindex/i.test(raw);
       if (MODE === "preview" && !noindex) fails.push(`${site.id}/${rel}: preview page is missing its noindex meta`);
@@ -479,7 +534,8 @@ export function run() {
       const canon = (raw.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
       if (!isParkedOr404) {
         if (!canon) fails.push(`${site.id}/${rel}: no canonical`);
-        else if (!canon.startsWith(`https://${HOST[site.id]}/`) && !canon.startsWith("https://registry.credtent.org/")) fails.push(`${site.id}/${rel}: canonical on the wrong host`);
+        else if (!canon.startsWith(`https://${HOST[site.id]}/`) && !canon.startsWith("https://registry.credtent.org/") &&
+          !(site.id === "org" && `/${rel}` === `${UNFAIR_USE.path}/index.html` && canon === UNFAIR_USE.original)) fails.push(`${site.id}/${rel}: canonical on the wrong host`);
         for (const og of ["og:title", "og:description", "og:url"]) if (!metaContent(raw, "property", og)) fails.push(`${site.id}/${rel}: no ${og}`);
         const ogImage = metaContent(raw, "property", "og:image");
         if (!ogImage) fails.push(`${site.id}/${rel}: no og:image`);

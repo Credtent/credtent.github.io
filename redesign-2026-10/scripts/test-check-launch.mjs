@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { BANNED, scanText, staysNoindex } from "./check-launch.mjs";
 import { termsGuard } from "../src/lib/terms.mjs";
 import { findNames } from "./private-names.mjs";
+// The shared-frame tests run with this file, which package.json already names.
+import "./test-frame.mjs";
 
 const hits = (html, id) => BANNED.find((b) => b.id === id).re.test(scanText(html));
 // Guild fixtures are assembled from pieces so this file, which the S3 sync publishes, carries no Guild text (LD-077).
@@ -310,6 +312,10 @@ test("the built /parking/lws page stays byte-identical while legal hold item 11 
   const path = await import("node:path");
   const crypto = await import("node:crypto");
   const file = path.join(path.resolve(import.meta.dirname, ".."), "sites/org/parking/lws/index.html");
-  // git blob b1ae85fc; change this pin only after Cherryh's written clearance of item 11.
-  assert.equal(crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex"), "c10e7a097f16ab796066c5b3640ecca3f0c40322193248c58d98ebfd5f0dfb36");
+  // git blob b1ae85fc; change these pins only after Cherryh's written clearance of item 11. A production build of the same
+  // page (cookie controls in, preview bar out) has its own pin, taken from the source as it stood at d6b8bcc.
+  const preview = /^Disallow: \/$/m.test(fs.readFileSync(path.join(path.resolve(import.meta.dirname, ".."), "sites/org/robots.txt"), "utf8"));
+  assert.equal(crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex"), preview
+    ? "c10e7a097f16ab796066c5b3640ecca3f0c40322193248c58d98ebfd5f0dfb36"
+    : "6f24282e1ba9cd11325ac4c0b63b4697e93109d1dca4c3eb1427685fc1b49607");
 });

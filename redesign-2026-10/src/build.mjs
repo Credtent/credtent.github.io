@@ -9,7 +9,9 @@ import { ADDRESS_HTML, CAPSULE, LICENSE_SENTENCE } from "./lib/copy.mjs";
 import { orgPages } from "./lib/org.mjs";
 import { applyPageEdits } from "./lib/page-edits.mjs";
 import { privacyDate } from "./lib/privacy.mjs";
-import { ORG_ID, creditLine, renderPage } from "./lib/render.mjs";
+import { creditLine, renderPage } from "./lib/render.mjs";
+import { stackTables } from "./lib/frame.mjs";
+import { addSearchData, datePages, searchableOnly, sitemapXml } from "./lib/search-data.mjs";
 import { securityHeaders } from "./lib/security-headers.mjs";
 import { TERMS_SWAP, UPCOMING_TERMS_PATH, VERBATIM_START, VERBATIM_END, reviseTerms, termsGuard, liveTermsParts } from "./lib/terms.mjs";
 
@@ -20,6 +22,13 @@ const PRODUCTION = process.env.SITE_ENV === "production";
 const OUT_ROOT = process.env.SITE_OUT
   ? path.resolve(process.env.SITE_OUT)
   : path.join(ROOT, "sites");
+
+// Real page dates (search-data.mjs). A build of sites/ refreshes this file; a build anywhere else only reads it.
+const PAGE_DATES = path.join(ROOT, "src/page-dates.json");
+
+// SITE_MEDIA_FROM=<an earlier build's folder> copies its encoded photos instead of encoding all of them again. It is
+// for scratch builds and page-only rebuilds; a photo that folder does not have is still encoded from its source.
+const MEDIA_FROM = process.env.SITE_MEDIA_FROM ? path.resolve(process.env.SITE_MEDIA_FROM) : "";
 
 const SITES = {
   com: {
@@ -37,6 +46,7 @@ const SITES = {
       { href: "/content-owners", label: "Content Owners" },
       { href: "/ai-companies", label: "AI Companies" },
       { href: "/services", label: "Services" },
+      { href: "/pricing", label: "Pricing" },
       { href: "/about", label: "About" }
     ]
   },
@@ -47,6 +57,7 @@ const SITES = {
     dir: path.join(OUT_ROOT, "org"),
     measurementId: "G-3BJJV0MSLW",
     cta: { href: "https://app.credtent.org/opt-out", label: "Free Opt-Out", shortLabel: "Opt Out" },
+    login: { href: "https://app.credtent.org/login", label: "Login" },
     nav: [
       { href: "/opt-out", label: "Opt-Out" },
       { href: "/creative-consent", label: "Creative Consent" },
@@ -62,7 +73,13 @@ function photoSource(photo) {
   return path.join(ROOT, "inputs/assets/photos", photo.file);
 }
 
-async function buildImages(dir) {
+async function buildImages(dir, siteId) {
+  const earlier = MEDIA_FROM ? path.join(MEDIA_FROM, siteId, "media") : "";
+  const write = async (file, encode) => {
+    const saved = earlier && path.join(earlier, file);
+    if (saved && fs.existsSync(saved)) fs.copyFileSync(saved, path.join(dir, "media", file));
+    else await encode().toFile(path.join(dir, "media", file));
+  };
   const media = path.join(dir, "media");
   fs.mkdirSync(media, { recursive: true });
   const images = {};
@@ -74,8 +91,8 @@ async function buildImages(dir) {
     const name = photo.out || photo.key;
     for (const width of use) {
       const pipeline = () => sharp(src).rotate().resize({ width, withoutEnlargement: true });
-      await pipeline().avif({ quality: 50 }).toFile(path.join(media, `${name}-${width}.avif`));
-      await pipeline().webp({ quality: 74 }).toFile(path.join(media, `${name}-${width}.webp`));
+      await write(`${name}-${width}.avif`, () => pipeline().avif({ quality: 50 }));
+      await write(`${name}-${width}.webp`, () => pipeline().webp({ quality: 74 }));
     }
     images[photo.key] = {
       ...photo,
@@ -213,7 +230,7 @@ function notFound(site) {
     // Copy rewrite 2026-11-10: Tanith 14.1 for credtent.com; credtent.org keeps the built line (Vonnegut left it).
     capsule: site.id === "com" ? "The link may have moved. The sitemap lists every page on credtent.com." : "The link may have moved. Use the sitemap to continue.",
     faq: [],
-    main: `<section class="section"><div class="wrap"><a class="btn" href="/">Back home</a></div></section>`
+    main: `<section class="section"><div class="wrap"><div class="btn-row"><a class="btn" href="/">Back home</a><a class="btn btn-ghost" href="/sitemap">Sitemap</a></div></div></section>`
   };
 }
 
@@ -272,6 +289,10 @@ function legacyPage(site, file, pagePath, opts = {}) {
   if (pagePath === "/parking/lws") {
     // No permanent free promise on any page (Cherryh, EB-approved 2026-11-01); the live parking/lws.html is untouched.
     body = body.replace("Basic protection is always free, no credit card required.", "Basic protection is free, with no credit card required. Credtent does not plan to charge for the free opt-out.");
+  }
+  if (opts.drop) {
+    if (!opts.drop.test(body)) throw new Error(`the block to drop is not on ${pagePath}`);
+    body = body.replace(opts.drop, "");
   }
   const termsParts = opts.terms ? liveTermsParts(fs.readFileSync(path.join(REPO, file), "utf8")) : null;
   if (opts.terms === "current") {
@@ -394,15 +415,7 @@ Sitemap: https://credtent.org/sitemap.xml
 `;
 }
 
-function writeSitemapXml(dir, site, pages) {
-  const urls = pages.filter((page) => !page.file && !page.noindex).map((page) => {
-    const loc = site.origin + (page.path === "/" ? "/" : page.path);
-    return `  <url><loc>${loc}</loc><lastmod>2026-10-25</lastmod></url>`;
-  }).join("\n");
-  fs.writeFileSync(path.join(dir, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
-}
-
-function writeLlms(dir, site) {
+function writeLlms(dir, site, pages, consentHidden) {
   const body = site.id === "com"
     ? `# Credtent
 > Delaware Public Benefit Corporation and a Certified B Corp. Corporate site for content owners and AI companies.
@@ -424,7 +437,7 @@ ${LICENSE_SENTENCE}
 - [Pricing](https://credtent.com/pricing): Licensing is open to anyone at Credtent's 15% on deals it makes, with a paid licensing plan for everyone planned for 2027 once AI-company deals close; auditing (Opt-Out Premium) is US$49 a year for an individual or from US$299 a year for an organization. The Collaborithmic Age lists its published book prices.
 - [Contact](https://credtent.com/contact): AI companies can use the licensing form. Content owners start an inquiry in the app. Other questions open an email.
 
-Opt-out and Creative Consent: see https://credtent.org/llms.txt
+${consentHidden ? "Opt-out" : "Opt-out and Creative Consent"}: see https://credtent.org/llms.txt
 `
     : `# Credtent
 > Delaware Public Benefit Corporation and a Certified B Corp. Resources for creatives.
@@ -444,7 +457,7 @@ ${CAPSULE.orgHome}
 
 Corporate licensing, valuation, and the company map: see https://credtent.com/llms.txt
 `;
-  fs.writeFileSync(path.join(dir, "llms.txt"), body);
+  fs.writeFileSync(path.join(dir, "llms.txt"), searchableOnly(body, site, pages));
 }
 
 function redirectRule(source, destination, statusCode) {
@@ -504,6 +517,8 @@ function vercel(site, pages) {
       "/parking/(.*)",
       "/standards",
       "/standards/",
+      "/creative-origin",
+      "/creative-origin/",
       "/resources/what-an-opt-out-can-do",
       "/resources/what-an-opt-out-can-do/",
       "/resources/how-to-read-platform-terms",
@@ -578,6 +593,8 @@ const CREDIT_KEYS = {
   org: ["creative", "editor", "podcast", "writer", "filmmaker", "resourceOptout", "resourceTerms", "resourceJudgment", "eric", "galen"]
 };
 
+const DISNEY_TITLE = "Disney's AI Gambit: How a Billion-Dollar Deal and a Cease-and-Desist Letter Are Forcing Generative AI to License Content";
+
 function reset(dir) {
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
@@ -585,6 +602,7 @@ function reset(dir) {
 
 async function main() {
   const termsErrors = termsGuard();
+  if (MEDIA_FROM && (MEDIA_FROM === OUT_ROOT || MEDIA_FROM.startsWith(OUT_ROOT + path.sep))) throw new Error("SITE_MEDIA_FROM is inside the folder this build empties");
   if (termsErrors.length) throw new Error(`terms settings: ${termsErrors.join("; ")}`);
   const imagesFor = {};
   for (const site of Object.values(SITES)) {
@@ -592,7 +610,7 @@ async function main() {
     copyShared(site.dir);
     // Brackett round four (EB card "Yes, port it", 2026-11-10): the richer .com layer, credtent.com only.
     if (site.id === "com") fs.copyFileSync(path.join(ROOT, "src/styles/refine-com.css"), path.join(site.dir, "css", "refine-com.css"));
-    imagesFor[site.id] = await buildImages(site.dir);
+    imagesFor[site.id] = await buildImages(site.dir, site.id);
   }
   copyBadges(SITES.org.dir);
   copyLegacyAssets(SITES.org.dir);
@@ -690,11 +708,13 @@ async function main() {
     }),
     // parking/badges and parking/blog serve no copy: they 301 to /badges/ and /blog (Vonnegut B15, B16, 2026-11-10).
     legacyPage(SITES.org, "parking/blog/disneys-ai-gambit-how-a-billion-dollar.html", "/parking/blog/disneys-ai-gambit-how-a-billion-dollar", {
-      title: "Archived essay | Credtent",
-      h1: "Archived essay",
+      title: `${DISNEY_TITLE} | Credtent`,
+      h1: DISNEY_TITLE,
       eyebrow: "Parked",
       capsule: "Archived essay retained at its previous URL.",
-      crumb: "Archived essay"
+      crumb: DISNEY_TITLE,
+      // The old subscribe box had no address to send to, so it is not carried over.
+      drop: /<div class="sidebar-card">\s*<h4>Stay Connected<\/h4>[\s\S]*?<\/form>\s*<\/div>/
     }),
     legacyPage(SITES.org, "parking/lws.html", "/parking/lws", {
       title: "Parked member page | Credtent",
@@ -709,6 +729,10 @@ async function main() {
   ];
 
   const bundles = { com, org };
+  // Out of search until its badge content moves to the badge builder page; the page itself keeps its address.
+  for (const page of org) if (page.path === "/creative-origin") page.noindex = true;
+  const knownDates = JSON.parse(fs.readFileSync(PAGE_DATES, "utf8"));
+  const dates = {};
   for (const site of Object.values(SITES)) {
     const pages = bundles[site.id];
     const withMeta = [
@@ -718,13 +742,19 @@ async function main() {
         ? CREDIT_KEYS.com
         : CREDIT_KEYS.org)
     ];
-    for (const page of withMeta) writePage(site.dir, site, page);
+    Object.assign(dates, datePages(site.id, withMeta, knownDates));
+    addSearchData(site, withMeta);
+    for (const page of withMeta) {
+      // Company map and standards tables: one block per row on phones. The frozen page is left alone.
+      if (!page.designFrozen && page.main) page.main = stackTables(page.main);
+      writePage(site.dir, site, page);
+    }
     writePage(site.dir, site, notFound(site));
     const productionRobots = robotsProduction(site);
     fs.writeFileSync(path.join(site.dir, "robots.production.txt"), productionRobots);
     fs.writeFileSync(path.join(site.dir, "robots.txt"), PRODUCTION ? productionRobots : robotsPreview(site.origin));
-    writeSitemapXml(site.dir, site, withMeta);
-    writeLlms(site.dir, site);
+    fs.writeFileSync(path.join(site.dir, "sitemap.xml"), sitemapXml(site, withMeta));
+    writeLlms(site.dir, site, withMeta, bundles.org.some((page) => page.path === "/creative-consent" && page.noindex));
     vercel(site, withMeta);
     fs.writeFileSync(path.join(site.dir, "credits.json"), JSON.stringify({
       generatedFrom: "build manifest",
@@ -738,6 +768,7 @@ async function main() {
       })
     }, null, 2));
   }
+  if (!process.env.SITE_OUT) fs.writeFileSync(PAGE_DATES, JSON.stringify(dates, null, 2) + "\n");
   console.log(PRODUCTION ? "Built with production robots." : "Built preview (noindex).");
 }
 

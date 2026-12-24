@@ -1,0 +1,186 @@
+{
+  "com/": {
+    "words": "f1d00d9229894bae",
+    "date": "2026-11-10"
+  },
+  "com/content-owners": {
+    "words": "530a3fc05caca5db",
+    "date": "2026-12-21"
+  },
+  "com/ai-companies": {
+    "words": "900d4e60db8e6912",
+    "date": "2026-11-10"
+  },
+  "com/services": {
+    "words": "411f9bacebf76f67",
+    "date": "2026-11-10"
+  },
+  "com/citation-licensing": {
+    "words": "262669f1e68b43dc",
+    "date": "2026-11-10"
+  },
+  "com/valuation": {
+    "words": "31262ee7ebdf06d3",
+    "date": "2026-11-10"
+  },
+  "com/ai-training": {
+    "words": "33f4f2d75b5df097",
+    "date": "2026-11-10"
+  },
+  "com/about": {
+    "words": "8ff87d22b604439c",
+    "date": "2026-11-10"
+  },
+  "com/contact": {
+    "words": "bcfa2a7ae1e8a5dc",
+    "date": "2026-11-10"
+  },
+  "com/pricing": {
+    "words": "3facbdebcb11c5b3",
+    "date": "2026-12-21"
+  },
+  "com/faq": {
+    "words": "013c97a3d586efb5",
+    "date": "2026-12-21"
+  },
+  "com/certified-publisher": {
+    "words": "60ff1213a8cceccc",
+    "date": "2026-11-10"
+  },
+  "com/privacy-policy": {
+    "words": "116051eee749b5cc",
+    "date": "2026-11-10"
+  },
+  "com/terms-of-service": {
+    "words": "16b35e120d932648",
+    "date": "2026-12-21"
+  },
+  "com/terms-of-service/upcoming": {
+    "words": "1e6124bed37f91eb",
+    "date": "2026-12-21"
+  },
+  "com/guides/ai-training-data-licensing-companies/": {
+    "words": "287dc50cb45c2fee",
+    "date": "2026-11-10"
+  },
+  "com/sitemap": {
+    "words": "bf6d10b7b9710319",
+    "date": "2026-11-10"
+  },
+  "com/credits": {
+    "words": "0f48202bb29e6141",
+    "date": "2026-11-10"
+  },
+  "org/": {
+    "words": "4eaf4a8689333ef4",
+    "date": "2026-11-17"
+  },
+  "org/creative-consent": {
+    "words": "06dfb43b5a575d42",
+    "date": "2026-11-10"
+  },
+  "org/creative-consent/platforms": {
+    "words": "5736903438a00ec5",
+    "date": "2026-10-31"
+  },
+  "org/creative-consent/guide": {
+    "words": "23919eceda92e558",
+    "date": "2026-10-31"
+  },
+  "org/opt-out": {
+    "words": "bdd109a14dcab2e4",
+    "date": "2026-12-21"
+  },
+  "org/premium": {
+    "words": "cd0e474e76e15bce",
+    "date": "2026-11-17"
+  },
+  "org/resources": {
+    "words": "0d1bcee9d0cfba8e",
+    "date": "2026-11-10"
+  },
+  "org/resources/what-an-opt-out-can-do": {
+    "words": "efc097727aa1351f",
+    "date": "2026-10-31"
+  },
+  "org/resources/how-to-read-platform-terms": {
+    "words": "5bf7c7db4bc0c40d",
+    "date": "2026-10-31"
+  },
+  "org/resources/use-ai-without-giving-up-judgment": {
+    "words": "1e7a31a125a03500",
+    "date": "2026-10-31"
+  },
+  "org/resources/auditing": {
+    "words": "cc494b10ca8a2804",
+    "date": "2026-11-17"
+  },
+  "org/resources/opt-out-limitations": {
+    "words": "92b458b11105c8bf",
+    "date": "2026-11-10"
+  },
+  "org/badges/": {
+    "words": "5d477ed039fdbfad",
+    "date": "2026-11-10"
+  },
+  "org/badge-builder": {
+    "words": "87d7a5a6d6688b4b",
+    "date": "2026-11-10"
+  },
+  "org/blog": {
+    "words": "d455d6f553e6328d",
+    "date": "2026-11-10"
+  },
+  "org/guides/": {
+    "words": "126778799f91cc44",
+    "date": "2026-11-10"
+  },
+  "org/guides/ai-training-data-licensing/": {
+    "words": "4dd5023a8e649e3f",
+    "date": "2026-12-21"
+  },
+  "org/lws": {
+    "words": "151aa70e777218b9",
+    "date": "2026-11-10"
+  },
+  "org/creative-origin": {
+    "words": "6c945d2c686de41f",
+    "date": "2026-11-10"
+  },
+  "org/contact": {
+    "words": "3d48acc27437fd78",
+    "date": "2026-11-10"
+  },
+  "org/standards": {
+    "words": "0de4da47431f081b",
+    "date": "2026-11-10"
+  },
+  "org/privacy-policy": {
+    "words": "2a19775c36836c37",
+    "date": "2026-11-10"
+  },
+  "org/terms-of-service": {
+    "words": "16b35e120d932648",
+    "date": "2026-12-21"
+  },
+  "org/terms-of-service/upcoming": {
+    "words": "1e6124bed37f91eb",
+    "date": "2026-12-21"
+  },
+  "org/post/unfair-use-denormalizing-ai-theft": {
+    "words": "ad38523a23777862",
+    "date": "2026-11-10"
+  },
+  "org/parking/blog/disneys-ai-gambit-how-a-billion-dollar": {
+    "words": "6f0b4cefe2525468",
+    "date": "2026-12-23"
+  },
+  "org/sitemap": {
+    "words": "39c8610d7e9be0b1",
+    "date": "2026-12-23"
+  },
+  "org/credits": {
+    "words": "a92e148225eec8b7",
+    "date": "2026-11-10"
+  }
+}
