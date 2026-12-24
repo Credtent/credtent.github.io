@@ -77,6 +77,24 @@
       ]
     },
     {
+      "source": "/creative-origin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/creative-origin/",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/resources/what-an-opt-out-can-do",
       "headers": [
         {

@@ -11,6 +11,8 @@ import { previewLinkProblems } from "./check-preview-links.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const SITES = path.join(root, "sites");
+// A production build of sites/ (npm run check:production) has no preview to bundle, so the bundle tests wait for a preview build.
+const NO_PREVIEW = /^Disallow: \/$/m.test(fs.readFileSync(path.join(SITES, "com/robots.txt"), "utf8")) ? false : "sites/ holds a production build";
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "preview-links-"));
 
 function site(files) {
@@ -86,14 +88,14 @@ test("the check passes real addresses in canonical, og and structured data, the 
   assert.deepEqual(previewLinkProblems(dir), []);
 });
 
-test("the built sites fail the check as they are, and both preview bundles pass it", () => {
+test("the built sites fail the check as they are, and both preview bundles pass it", { skip: NO_PREVIEW }, () => {
   assert.ok(previewLinkProblems(path.join(SITES, "org")).length > 0);
   const out = tmp();
   bundlePreviews(SITES, out);
   assert.deepEqual(previewLinkProblems(path.join(out, "org")), []);
   assert.deepEqual(previewLinkProblems(path.join(out, "com")), []);
 });
-test("the four reported links open the new pages in the credtent.org preview", () => {
+test("the four reported links open the new pages in the credtent.org preview", { skip: NO_PREVIEW }, () => {
   const out = tmp();
   bundlePreviews(SITES, out);
   const read = (rel) => fs.readFileSync(path.join(out, "org", rel), "utf8");
@@ -103,7 +105,7 @@ test("the four reported links open the new pages in the credtent.org preview", (
   assert.match(read("index.html"), /<a href="\/credtent\.com\/about"[^>]*>About<\/a>/);
   assert.ok(fs.existsSync(path.join(out, "org/credtent.com/faq/index.html")) && fs.existsSync(path.join(out, "org/credtent.com/about/index.html")));
 });
-test("bundles change link addresses only: visible text, canonical, og, structured data and sitemaps match the build", () => {
+test("bundles change link addresses only: visible text, canonical, og, structured data and sitemaps match the build", { skip: NO_PREVIEW }, () => {
   const out = tmp();
   bundlePreviews(SITES, out);
   const text = (html) => html.replace(/<script\b[\s\S]*?<\/script>/g, "").replace(/<[^>]*>/g, " ");
@@ -119,7 +121,7 @@ test("bundles change link addresses only: visible text, canonical, og, structure
     assert.equal(fs.readFileSync(path.join(out, bundle, prefix, "sitemap.xml"), "utf8"), fs.readFileSync(path.join(SITES, id, "sitemap.xml"), "utf8"));
   }
 });
-test("bundles stay out of search and refuse a production build", () => {
+test("bundles stay out of search", { skip: NO_PREVIEW }, () => {
   const out = tmp();
   bundlePreviews(SITES, out);
   for (const id of ["com", "org"]) {
@@ -127,6 +129,8 @@ test("bundles stay out of search and refuse a production build", () => {
     const config = JSON.parse(fs.readFileSync(path.join(out, id, "vercel.json"), "utf8"));
     assert.ok(config.headers.some((h) => h.source === "/(.*)" && !h.missing && h.headers.some((x) => x.value === "noindex, nofollow")));
   }
+});
+test("bundles refuse a production build", () => {
   const production = tmp();
   for (const id of ["com", "org"]) {
     fs.mkdirSync(path.join(production, id), { recursive: true });

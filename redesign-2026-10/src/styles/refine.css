@@ -626,6 +626,9 @@ main > section.section:has(> .wrap.prose > p:only-child) { padding-top: 28px; pa
 .site-com .contact-panel dt { color: var(--on-dark-2); }
 .site-com .contact-panel dd, .site-com .contact-panel address { color: #fff; }
 .site-com .contact-panel dd a { color: #fff; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+/* The two cards beside the AI-company form share its height, so no empty space is left under the address when the form loads. */
+.site-com .grid-2 > div:has(> .contact-panel) { display: flex; flex-direction: column; }
+.site-com .grid-2 > div:has(> .contact-panel) > * { flex: 1 0 auto; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
 .site-com #other h2 { font-size: clamp(26px, 2.6vw, 34px); margin-bottom: 18px; }
 .site-com #other .form { max-width: none; }
 
@@ -646,14 +649,16 @@ main > section.section:has(> .wrap.prose > p:only-child) { padding-top: 28px; pa
 /* =========================================================================
    9. Short pages that looked sparse once the copy got shorter
    ========================================================================= */
-/* hub cards whose whole title is a link (org resources): large, one click target, an arrow */
-.card:has(> h3 > a:only-child) { padding: 34px 28px 64px; min-height: 190px; }
-.card:has(> h3 > a:only-child) h3 { font-size: 28px; }
-.card:has(> h3 > a:only-child) h3 a { text-decoration: none; color: var(--ink); }
-.card:has(> h3 > a:only-child) h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-.card:has(> h3 > a:only-child)::after { content: "\2192" / ""; position: absolute; right: 24px; bottom: 16px; font-size: 30px; line-height: 1; color: var(--ink); transition: translate 0.2s var(--ease-out); }
-.card:has(> h3 > a:only-child):hover::after { translate: 6px 0; }
-.card:has(> h3 > a:only-child):focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+/* hub cards whose whole title is a link (org resources): large, one click target, an arrow.
+   position: relative keeps each title's click area inside its own card; without it every area stretched over the same larger box and the
+   last card took every click. */
+.card:has(> :is(h2, h3) > a:only-child) { position: relative; padding: 34px 28px 64px; min-height: 190px; }
+.card:has(> :is(h2, h3) > a:only-child) :is(h2, h3) { font-size: 28px; }
+.card:has(> :is(h2, h3) > a:only-child) :is(h2, h3) a { text-decoration: none; color: var(--ink); }
+.card:has(> :is(h2, h3) > a:only-child) :is(h2, h3) a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.card:has(> :is(h2, h3) > a:only-child)::after { content: "\2192" / ""; position: absolute; right: 24px; bottom: 16px; font-size: 30px; line-height: 1; color: var(--ink); pointer-events: none; transition: translate 0.2s var(--ease-out); }
+.card:has(> :is(h2, h3) > a:only-child):hover::after { translate: 6px 0; }
+.card:has(> :is(h2, h3) > a:only-child):focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
 /* a section that is only a button and a line (org creative-origin): one wide call-to-action panel */
 .wrap.prose:has(> .btn-row:first-child) {
   display: flex; flex-wrap: wrap; align-items: center; gap: 18px 32px; padding: 40px 34px; max-width: var(--wrap);
@@ -676,7 +681,81 @@ main > section:has(> .wrap.prose > .btn-row:first-child) { padding-top: 44px; pa
 .fact-row li { background: #fff; border-radius: 14px; padding: 14px 18px; border-left: 3px solid var(--accent); box-shadow: 0 0 0 1px rgba(21, 33, 83, 0.07), 0 8px 20px -14px rgba(21, 33, 83, 0.2); }
 
 /* 44 px targets for title links and the contact email (measured 36, 38 and 23 px before) */
-main h3 > a:only-child { display: inline-flex; align-items: center; min-height: 44px; }
+main :is(h3, .as-h3) > a:only-child { display: inline-flex; align-items: center; min-height: 44px; }
 .contact-panel dd a { display: inline-flex; align-items: center; min-height: 44px; }
 
-@media (prefers-reduced-motion: reduce) { .card:has(> h3 > a:only-child)::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .card:has(> :is(h2, h3) > a:only-child)::after { transition: none; } }
+
+/* ===================== Shared frame, phones and motion control (Clarke, 2026-12-23) ===================== */
+/* In-page links and the browser's own jumps stop below the fixed header. */
+html { scroll-padding-top: calc(var(--header) + 16px); }
+
+/* "opt-out" stays on one line (frame.mjs wraps the word). */
+.nb { white-space: nowrap; }
+
+/* A heading moved up a level so no level is skipped (frame.mjs) keeps the look of the level it had. */
+main h2.as-h3 { font-size: 26px; max-width: none; letter-spacing: -0.02em; line-height: 1.12; margin: 0; }
+.site-com main h2.as-h3 { font-size: 26px; letter-spacing: -0.015em; line-height: 1.12; }
+.site-org main h2.as-h3 { font-size: 26px; }
+main .card h2.as-h3 { margin-bottom: 8px; }
+main .diagram-inputs h2.as-h3 { font-size: 18px; margin-bottom: 8px; }
+main .card:has(> h2.as-h3 > a:only-child) h2.as-h3 { font-size: 28px; }
+main .legacy h3.as-h4 { font-size: 16px; margin: 0; }
+
+/* Ported pages: their white blocks had text flush against the edge, so on the tinted page they read as a second, uneven margin. */
+main .legacy > section[style*="background:#fff"] { background: transparent !important; }
+/* An essay's full title is a sentence, not a headline. */
+main:has(.post-body) > .wrap.section-tight:first-child h1 { font-size: clamp(30px, 3.4vw, 44px); max-width: 24em; }
+/* Book banner. credtent.org: the rounded panel after it slides up 30 px (22 px on phones), so the banner keeps that much more room
+   under its text. credtent.com: the same space above the banner as below it. */
+.site-org main > .book-banner { padding-block: 22px 52px; }
+.site-org .book-banner p > a { display: inline; min-height: 0; padding-block: 12px; }
+.site-com main > .book-banner { margin: 0 0 18px; }
+@media (max-width: 999px) {
+  .site-org main > .book-banner { padding-bottom: 44px; }
+  .site-com main > .book-banner { margin: 10px 0 12px; }
+}
+/* 404: the two buttons sit where the one button did. */
+.section > .wrap > .btn-row:first-child { margin-top: 0; }
+
+/* Pause control for the moving home heroes. motion.js adds it, and only where something moves on its own. */
+.motion-toggle {
+  position: absolute; z-index: 7; top: 10px; right: 16px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  background: rgba(255, 255, 255, 0.94); color: var(--ink); box-shadow: 0 0 0 1px rgba(21, 33, 83, 0.16), 0 6px 16px -8px rgba(21, 33, 83, 0.45);
+}
+/* Keeps the button under the fixed header when the page scrolls. */
+.hero-l { isolation: isolate; }
+.motion-toggle svg { width: 18px; height: 18px; fill: currentColor; }
+.motion-toggle .play, .motion-paused .motion-toggle .pause { display: none; }
+.motion-paused .motion-toggle .play { display: block; }
+.motion-paused .stage .slide, .motion-paused .stage .slide img, .motion-paused .marq, .motion-paused .tile,
+.motion-paused .duo .node, .motion-paused .hero-com::before { animation-play-state: paused !important; }
+/* The cards finish flying in; only their endless bob stops. */
+.motion-paused .pc { animation-play-state: running, paused; }
+
+@media (max-width: 640px) {
+  /* Tables become one block per row: the first cell is the title, the others carry their column's name. */
+  .guide-table-wrap, .std-table-wrap { overflow-x: visible; }
+  .stack-table, .stack-table tbody, .stack-table tr, .stack-table td { display: block; width: 100%; }
+  .stack-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .stack-table tr { background: #fff; border-radius: 12px; padding: 14px 16px; box-shadow: var(--ring), var(--lift-1); }
+  .stack-table tr + tr { margin-top: 12px; }
+  .stack-table td { border: 0; padding: 0; font-size: 16px; line-height: 1.5; }
+  .stack-table td:first-child { font-weight: 700; color: var(--ink); font-size: 18px; line-height: 1.35; }
+  .stack-table td + td { margin-top: 10px; }
+  .stack-table td + td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #3B4261; }
+  .stack-table td a { display: inline-block; padding-block: 10px; overflow-wrap: anywhere; }
+
+  /* Team two across: smaller cards, the same words. */
+  .team { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .team .person { padding: 12px; }
+  .team .person h3 { font-size: 17px; overflow-wrap: break-word; }
+  .team .person .role, .team .person p { font-size: 14px; line-height: 1.45; }
+}
+@media (max-width: 360px) {
+  .header-tools { gap: 4px; }
+  .site-org .btn-nav { padding-inline: 12px !important; }
+  /* The line above the headline wraps beside the pause button instead of running under it. */
+  .hero-l:has(> .motion-toggle) .eyebrow { padding-right: 56px; min-height: 44px; }
+}
