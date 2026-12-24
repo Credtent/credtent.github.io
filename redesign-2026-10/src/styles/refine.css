@@ -626,6 +626,9 @@ main > section.section:has(> .wrap.prose > p:only-child) { padding-top: 28px; pa
 .site-com .contact-panel dt { color: var(--on-dark-2); }
 .site-com .contact-panel dd, .site-com .contact-panel address { color: #fff; }
 .site-com .contact-panel dd a { color: #fff; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+/* The two cards beside the AI-company form share its height, so no empty space is left under the address when the form loads. */
+.site-com .grid-2 > div:has(> .contact-panel) { display: flex; flex-direction: column; }
+.site-com .grid-2 > div:has(> .contact-panel) > * { flex: 1 0 auto; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
 .site-com #other h2 { font-size: clamp(26px, 2.6vw, 34px); margin-bottom: 18px; }
 .site-com #other .form { max-width: none; }
 

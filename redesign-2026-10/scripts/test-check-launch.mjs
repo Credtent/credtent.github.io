@@ -4,8 +4,10 @@ import assert from "node:assert/strict";
 import { BANNED, scanText, staysNoindex } from "./check-launch.mjs";
 import { termsGuard } from "../src/lib/terms.mjs";
 import { findNames } from "./private-names.mjs";
-// The shared-frame tests run with this file, which package.json already names.
+// These run with this file, which package.json already names. The org wording tests read the built pages in sites/.
 import "./test-frame.mjs";
+import "./test-copy-com.mjs";
+import "./test-copy-org.mjs";
 
 const hits = (html, id) => BANNED.find((b) => b.id === id).re.test(scanText(html));
 // Guild fixtures are assembled from pieces so this file, which the S3 sync publishes, carries no Guild text (LD-077).

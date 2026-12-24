@@ -30,7 +30,16 @@ const links = (html) => [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((
   attrs: m[1], href: (m[1].match(/\bhref="([^"]*)"/) || [])[1], label: textOf(m[2]), button: /\bclass="[^"]*\bbtn\b/.test(m[1])
 }));
 const has = (path, sentence) => assert.ok(text(path).includes(sentence), `${path} is missing: ${sentence}`);
-const lacks = (path, sentence) => assert.ok(!htmlOf(path).includes(sentence), `${path} still says: ${sentence}`);
+// The source and the words as shown: a phrase split by a wrapper ("<span>Opt-Out</span> Premium") must not slip by,
+// and neither must one that is only in the search data or an attribute.
+const lacks = (path, sentence) => assert.ok(!htmlOf(path).includes(sentence) && !textOf(htmlOf(path)).includes(sentence), `${path} still says: ${sentence}`);
+// A card is found by the words of its heading, whatever the heading's level or markup.
+const cardOf = (path, heading) => {
+  const cards = mainOf(path).match(/<article class="card"[^>]*>[\s\S]*?<\/article>/g) || [];
+  const found = cards.filter((c) => textOf((c.match(/<h[2-6]\b[^>]*>([\s\S]*?)<\/h[2-6]>/) || ["", ""])[1]) === heading);
+  assert.equal(found.length, 1, `${path}: one card headed "${heading}"`);
+  return found[0];
+};
 const linkTo = (path, label) => links(mainOf(path)).filter((l) => l.label === label);
 
 const BASELINE = "The free Baseline counts the works you add. It does not say what they are worth.";
@@ -49,8 +58,7 @@ test("C3: the home valuation section separates the paid valuation from the free 
 });
 
 test("C4 and C5: the valuation card and questions", () => {
-  const card = mainOf("/valuation").match(/<article class="card"><h3>Baseline valuation<\/h3>([\s\S]*?)<\/article>/);
-  assert.equal(textOf(card[1]), BASELINE);
+  assert.equal(textOf(cardOf("/valuation", "Baseline valuation")), `Baseline valuation ${BASELINE}`);
   has("/valuation", "The Baseline is a free count of your works. The paid custom valuation looks at the catalog, its evidence, and its intended use.");
   has("/valuation", "No. The diagram shows qualitative inputs only, and Credtent does not publish weights or scores.");
   lacks("/valuation", "valuation figures");
@@ -188,7 +196,7 @@ test("pricing: every plan card ends in the same kind of button, with its label a
     [["Get started", "https://app.credtent.org/", true]],
     [["Get started", "https://app.credtent.org/", true]]
   ]);
-  for (const card of cards) assert.match(card, /<div class="btn-row"><a class="btn[^>]*>[^<]*<\/a><\/div><\/article>$/);
+  for (const card of cards) assert.match(card.replace(/<\/?span\b[^>]*>/g, ""), /<div class="btn-row"><a class="btn[^>]*>[^<]*<\/a><\/div><\/article>$/);
 });
 
 test("the dated book-price note is gone, and the book prices are unchanged", () => {
@@ -212,7 +220,7 @@ test("plan names, dates and representation terms are unchanged", () => {
   has("/content-owners", "Exclusions by licensee or by whole category");
   has("/faq", "When you register your catalog, you can exclude specific licensees or whole categories.");
   for (const plan of ["Starter Partner", "Organization License", "Enterprise", "Opt-Out Free", "Opt-Out Premium", "Opt-Out Premium for rights holders", "Licensing for individuals", "Rights-Holder Licensing"]) {
-    assert.ok(mainOf("/pricing").includes(`<h3>${plan}</h3>`), plan);
+    cardOf("/pricing", plan);
   }
 });
 
@@ -222,8 +230,7 @@ test("C1: the services page ties audits to Opt-Out Premium only", () => {
 });
 
 test("C6: the Starter Partner card gives both audit prices", () => {
-  const card = mainOf("/pricing").match(/<article class="card">(?:(?!<\/article>)[\s\S])*<h3>Starter Partner<\/h3>[\s\S]*?<\/article>/)[0];
-  assert.ok(textOf(card).includes("Periodic AI model audits available with Opt-Out Premium: US$49 a year for an individual, or from US$299 a year for an organization"));
+  assert.ok(textOf(cardOf("/pricing", "Starter Partner")).includes("Periodic AI model audits available with Opt-Out Premium: US$49 a year for an individual, or from US$299 a year for an organization"));
   lacks("/pricing", "available with Opt-Out Premium, from US$299 a year");
 });
 

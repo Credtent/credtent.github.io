@@ -3,6 +3,7 @@
    - scroll reveal on cards and photos only (never headings or paragraphs); base style stays visible, the class is added here
    - the steps arrows draw when the steps enter the viewport
    - the creative marquee gets a hidden clone so the loop is seamless (the text stays once in the HTML)
+   - a pause button on pages whose hero moves on its own (a control, not page text; it has a name for screen readers)
    Does nothing but the header shadow under prefers-reduced-motion or without IntersectionObserver. */
 (function () {
   var d = document, root = d.documentElement;
@@ -16,6 +17,18 @@
   if (marq) {
     var items = [].slice.call(marq.children);
     for (var k = 0; k < 2; k++) items.forEach(function (li) { var c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); marq.appendChild(c); });
+  }
+  // The button sits in the hero, before its text, so it is the first thing a keyboard reaches there.
+  var hero = d.querySelector('.hero-l');
+  if (hero && (marq || hero.querySelector('.stage, .pc, .duo .node, .tile'))) {
+    var toggle = d.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'motion-toggle';
+    toggle.innerHTML = '<svg class="pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4l13 8-13 8z"/></svg>';
+    var name = function (paused) { var label = paused ? 'Play motion' : 'Pause motion'; toggle.setAttribute('aria-label', label); toggle.title = label; };
+    name(false);
+    toggle.addEventListener('click', function () { name(root.classList.toggle('motion-paused')); });
+    hero.insertBefore(toggle, hero.firstChild);
   }
   if (!('IntersectionObserver' in window)) return;
   var io = new IntersectionObserver(function (entries) {

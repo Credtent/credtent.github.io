@@ -18,4 +18,4 @@ Licenses include the rights the contracting holders warranted, a named manifest,
 - [Pricing](https://credtent.com/pricing): Licensing is open to anyone at Credtent's 15% on deals it makes, with a paid licensing plan for everyone planned for 2027 once AI-company deals close; auditing (Opt-Out Premium) is US$49 a year for an individual or from US$299 a year for an organization. The Collaborithmic Age lists its published book prices.
 - [Contact](https://credtent.com/contact): AI companies can use the licensing form. Content owners start an inquiry in the app. Other questions open an email.
 
-Opt-out and Creative Consent: see https://credtent.org/llms.txt
+Opt-out: see https://credtent.org/llms.txt

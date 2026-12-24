@@ -35,7 +35,8 @@ const page = (site, name) => {
 };
 // Every link in a piece of markup as { href, label }.
 const links = (html) => [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => ({ href: decode(m[1]), label: text(m[2]) }));
-const card = (html, heading) => html.match(/<article class="card"[^>]*>[\s\S]*?<\/article>/g).find((c) => c.includes(`<h3>${heading}</h3>`));
+// A card is found by the words of its heading, whatever the heading's level or markup.
+const card = (html, heading) => html.match(/<article class="card"[^>]*>[\s\S]*?<\/article>/g).find((c) => text((c.match(/<h[2-6]\b[^>]*>([\s\S]*?)<\/h[2-6]>/) || ["", ""])[1]) === heading);
 const answer = (html, question) => {
   const found = [...html.matchAll(/<details\b[^>]*>\s*<summary\b[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)].find((m) => text(m[1]) === question);
   return found && text(found[2]);
