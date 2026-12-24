@@ -1,4 +1,5 @@
 import { ADDRESS_HTML, ADDRESS_LINE } from "./copy.mjs";
+import { frameBody } from "./frame.mjs";
 import { stayOnSite } from "./site-links.mjs";
 
 export function esc(value) {
@@ -15,7 +16,20 @@ export function bcorpBadge() {
   return `<p class="bcorp-badge" role="img" aria-label="Credtent is a Certified B Corporation."><span>Certified</span><strong>B Corp</strong></p>`;
 }
 
-export function organizationNode(site) {
+// Credtent's own public profiles, the same set the live credtent.org links or lists. People's accounts are not here.
+export const COMPANY_PROFILES = [
+  "https://www.linkedin.com/company/credtent",
+  "https://www.cbinsights.com/company/credtent",
+  "https://credtent.substack.com/",
+  "https://medium.com/credtent-on-content",
+  "https://bsky.app/profile/credtent.bsky.social",
+  "https://x.com/credtent",
+  "https://www.instagram.com/credtentofficial/",
+  "https://www.facebook.com/profile.php?id=61554185681148"
+];
+
+// frozen: the /parking/lws page keeps the two profiles it was built with (its bytes are pinned).
+export function organizationNode(site, { frozen = false } = {}) {
   return {
     "@type": "Organization",
     "@id": ORG_ID,
@@ -39,8 +53,7 @@ export function organizationNode(site) {
     ],
     sameAs: [
       "https://credtent.org/",
-      "https://www.linkedin.com/company/credtent",
-      "https://www.cbinsights.com/company/credtent"
+      ...(frozen ? COMPANY_PROFILES.slice(0, 2) : COMPANY_PROFILES)
     ]
   };
 }
@@ -119,7 +132,7 @@ export function figure(img, opts = {}) {
   return `<figure class="${opts.className || "shot"}">${picture(img, opts)}${caption}</figure>`;
 }
 
-function nav(site, path) {
+function nav(site, path, frozen = false) {
   const links = site.nav.map((item) => {
     const current = item.href === path ? ' aria-current="page"' : "";
     const external = item.href.startsWith("http") ? ' rel="noopener"' : "";
@@ -130,10 +143,12 @@ function nav(site, path) {
     ? `<span class="btn-nav-short">${esc(site.cta.shortLabel)}</span>`
     : "";
   const shortClass = site.cta.shortLabel ? " has-short" : "";
-  const login = site.login
+  // The frozen page keeps the header it was built with, which had no Login link on credtent.org.
+  const showLogin = site.login && !frozen;
+  const login = showLogin
     ? `<a class="nav-login" href="${esc(site.login.href)}">${esc(site.login.label)}</a>`
     : "";
-  const mobileLogin = site.login
+  const mobileLogin = showLogin
     ? `<a class="nav-login-mobile" href="${esc(site.login.href)}">${esc(site.login.label)}</a>`
     : "";
   return `<header class="site-header">
@@ -155,19 +170,33 @@ function nav(site, path) {
   </header>`;
 }
 
-function footer(site, cookieSettings, disclosures = "") {
+function footer(site, cookieSettings, disclosures = "", frozen = false) {
   const contact = site.id === "com" ? "https://credtent.com/contact" : "https://credtent.org/contact";
   const sitemap = site.id === "com" ? "https://credtent.com/sitemap" : "https://credtent.org/sitemap";
   const privacy = site.id === "com" ? "https://credtent.com/privacy-policy" : "https://credtent.org/privacy-policy";
   const terms = site.id === "com" ? "https://credtent.com/terms-of-service" : "https://credtent.org/terms-of-service";
   const credits = site.id === "com" ? "https://credtent.com/credits" : "https://credtent.org/credits";
+  const item = (href, label) => `<li><a href="${href}">${label}</a></li>`;
+  // Each site's footer carries its own extra pages. The frozen page keeps the footer it was built with, year included.
+  const extra = (list) => (frozen ? "" : list.map(([href, label]) => `\n          ${item(href, label)}`).join(""));
+  const creativeLinks = extra(site.id === "org" ? [
+    ["https://credtent.org/badges/", "Badges"],
+    ["https://credtent.org/badge-builder", "Badge builder"],
+    ["https://credtent.org/guides/", "Guides"],
+    ["https://credtent.org/blog", "Blog"]
+  ] : []);
+  const companyLinks = extra(site.id === "com" ? [
+    ["https://credtent.com/pricing", "Pricing"],
+    ["https://credtent.com/faq", "FAQ"]
+  ] : []);
+  const year = frozen ? 2026 : new Date().getFullYear();
   return `<footer class="site-footer">
     <div class="wrap footer-grid">
       <div>
         <img class="word" src="/brand/wordmark-white.svg" width="160" height="30" alt="Credtent">
         <p>Credtent helps creatives and AI companies agree on consent, credit, and compensation.</p>
-        <p>Certified B Corp</p>
-        ${bcorpBadge()}
+        ${frozen ? `<p>Certified B Corp</p>
+        ` : ""}${bcorpBadge()}
         <p><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></p>
       </div>
       <div>
@@ -176,7 +205,7 @@ function footer(site, cookieSettings, disclosures = "") {
           <li><a href="https://credtent.org/opt-out">Free opt-out</a></li>
           <li><a href="https://credtent.org/resources/auditing">Auditing</a></li>
           <li><a href="https://credtent.org/creative-consent">Creative Consent</a></li>
-          <li><a href="https://credtent.org/resources">Resources</a></li>
+          <li><a href="https://credtent.org/resources">Resources</a></li>${creativeLinks}
         </ul>
       </div>
       <div>
@@ -185,7 +214,7 @@ function footer(site, cookieSettings, disclosures = "") {
           <li><a href="https://credtent.com/valuation">Valuation</a></li>
           <li><a href="https://credtent.com/ai-training">AI training</a></li>
           <li><a href="https://credtent.com/citation-licensing">Citations</a></li>
-          <li><a href="https://credtent.com/services">Services</a></li>
+          <li><a href="https://credtent.com/services">Services</a></li>${companyLinks}
         </ul>
       </div>
       <div>
@@ -205,14 +234,15 @@ function footer(site, cookieSettings, disclosures = "") {
     ${disclosures}
     <div class="wrap footer-base">
       <span>${ADDRESS_LINE}</span>
-      <span>© ${new Date().getFullYear()} Credtent, Inc.</span>
+      <span>© ${year} Credtent, Inc.</span>
     </div>
   </footer>`;
 }
 
 function faqHtml(faq) {
   if (!faq?.length) return "";
-  const items = faq.map((item) => `<details open>
+  // Only the first answer starts open. The rest stay in the page source, one tap away.
+  const items = faq.map((item, index) => `<details${index === 0 ? " open" : ""}>
     <summary>${esc(item.q)}</summary>
     <p>${esc(item.a)}</p>
   </details>`).join("");
@@ -347,7 +377,11 @@ export function renderPage(site, page) {
       ? `<span>${esc(item.name)}</span>`
       : `<a href="${esc(item.href)}">${esc(item.name)}</a> / `;
   }).join("");
-  const crumbBlock = crumbs ? `<p class="crumbs">${crumbs}</p>` : "";
+  // Legal hold item 11: the built /parking/lws page stays byte-identical until Cherryh clears it, so it gets none of
+  // the design layer, menus or page-body changes.
+  const frozen = Boolean(page.designFrozen);
+  // A trail of one step only repeats the page's own name, so it shows on deeper pages. Its search data stays on all.
+  const crumbBlock = crumbs && (frozen || page.crumbs.length > 1) ? `<p class="crumbs">${crumbs}</p>` : "";
   const eyebrow = page.eyebrow ? `<p class="eyebrow">${esc(page.eyebrow)}</p>` : "";
   const h1 = `<h1>${page.h1}</h1>`;
   const capsule = page.capsule && !page.capsuleOutsideHero ? `<p class="capsule">${esc(page.capsule)}</p>` : "";
@@ -365,7 +399,7 @@ export function renderPage(site, page) {
     : `<div class="wrap section-tight">${intro}</div>`;
 
   const graph = [];
-  graph.push(organizationNode(site));
+  graph.push(organizationNode(site, { frozen }));
   graph.push(websiteNode(site));
   const pageNode = {
     "@type": page.pageType || "WebPage",
@@ -378,6 +412,7 @@ export function renderPage(site, page) {
     publisher: { "@id": ORG_ID },
     inLanguage: "en"
   };
+  if (page.dateModified && !frozen) pageNode.dateModified = page.dateModified;
   if (page.mainEntity) pageNode.mainEntity = page.mainEntity;
   graph.push(pageNode);
   if (page.faq?.length) graph.push(faqNode(pageUrl, page.faq));
@@ -391,13 +426,17 @@ export function renderPage(site, page) {
   const robots = noindex
     ? `<meta name="robots" content="noindex, nofollow">`
     : "";
-  const canonical = page.file === "404.html" ? "" : `<link rel="canonical" href="${esc(pageUrl)}">`;
+  // page.canonical: the page points at an original published elsewhere (the Unfair Use essay on Substack).
+  const canonical = page.file === "404.html" ? "" : `<link rel="canonical" href="${esc(page.canonical || pageUrl)}">`;
   const previewBar = production
     ? ""
     : `<p class="preview-bar"><strong>Preview.</strong> This build is noindex until Eric publishes.</p>`;
   const consent = consentUi(site);
-  // Legal hold item 11: the built /parking/lws page stays byte-identical until Cherryh clears it, so it gets no design layer.
-  const frozen = Boolean(page.designFrozen);
+  // The terms are served word for word and markup for markup, so their body is left alone too.
+  const asWritten = frozen || page.path.startsWith("/terms-of-service");
+  const body = `${top}
+    ${page.main || ""}
+    ${faqHtml(page.faq)}`;
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -411,7 +450,7 @@ export function renderPage(site, page) {
   <meta property="og:title" content="${esc(page.title)}">
   <meta property="og:description" content="${esc(page.description)}">
   <meta property="og:url" content="${esc(pageUrl)}">
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="${page.ogType || "website"}">
   <meta property="og:image" content="${esc(site.origin)}/brand/logo-official.png">
   <meta property="og:image:alt" content="Credtent logo">
   <meta property="og:site_name" content="Credtent">
@@ -432,13 +471,11 @@ export function renderPage(site, page) {
 <body${frozen ? "" : ` class="site-${site.id}"`}>
   <a class="skip-link" href="#content">Skip to content</a>
   ${previewBar}
-  ${nav(site, path)}
+  ${nav(site, path, frozen)}
   <main id="content">
-    ${top}
-    ${page.main || ""}
-    ${faqHtml(page.faq)}
+    ${asWritten ? body : frameBody(body)}
   </main>
-  ${footer(site, consent.footerItem, page.disclosures?.length ? `<div class="wrap footer-disclosures" aria-label="Disclosures">${page.disclosures.map((d) => `<p>${d}</p>`).join("")}</div>` : "")}
+  ${footer(site, consent.footerItem, page.disclosures?.length ? `<div class="wrap footer-disclosures" aria-label="Disclosures">${page.disclosures.map((d) => `<p>${d}</p>`).join("")}</div>` : "", frozen)}
   ${consent.banner}
 ${frozen ? "" : `  <script src="/js/motion.js" defer></script>
 `}${(page.main || "").includes('class="tally-embed"') ? `  <script src="/js/embed-fallback.js" defer></script>
