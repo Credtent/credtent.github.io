@@ -215,3 +215,22 @@ test("plan names, dates and representation terms are unchanged", () => {
     assert.ok(mainOf("/pricing").includes(`<h3>${plan}</h3>`), plan);
   }
 });
+
+test("C1: the services page ties audits to Opt-Out Premium only", () => {
+  has("/services", "Opt-Out Premium enrolls works in Credtent's periodic AI model audits. Licensing does not include audits.");
+  lacks("/services", "Every plan for creatives and content owners");
+});
+
+test("C6: the Starter Partner card gives both audit prices", () => {
+  const card = mainOf("/pricing").match(/<article class="card">(?:(?!<\/article>)[\s\S])*<h3>Starter Partner<\/h3>[\s\S]*?<\/article>/)[0];
+  assert.ok(textOf(card).includes("Periodic AI model audits available with Opt-Out Premium: US$49 a year for an individual, or from US$299 a year for an organization"));
+  lacks("/pricing", "available with Opt-Out Premium, from US$299 a year");
+});
+
+test("C7: pricing carries the tabletop audit note beside the audit plans", () => {
+  const note = "Tabletop game companies (not video game companies) that Credtent has verified receive free auditing through December 31, 2027, which Credtent may extend.";
+  const html = mainOf("/pricing");
+  const section = html.slice(html.indexOf('id="for-individual-creatives"')).split("</section>")[0];
+  assert.ok(textOf(section).includes(note));
+  assert.equal(textOf(html).split(note).length, 2, "the note appears once");
+});
