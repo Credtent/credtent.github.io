@@ -117,10 +117,42 @@ test("badge request: the platform page and the badges page lead to it, and it st
   assert.match(unset["org/creative-consent/apply"], /<meta name="robots" content="noindex/);
 });
 
+// EB 2026-12-28: no AI training at all, no sharing for training whatever is paid, and the platform's own search,
+// recommendation and moderation models are allowed. A platform that trains on opt-in cannot have this label.
+test("labels: every page that describes Full Protection says no training at all, and none says it allows an opt-in", () => {
+  const full = "Full Protection The platform does not train AI on your work at all, and does not share it for AI training, whatever it is paid. The only exception is the platform's own search, recommendation and moderation models.";
+  for (const name of ["org/", "org/creative-consent", "org/creative-consent/apply", "org/badges/"]) assert.equal(text(mainOf(unset[name])).replace("Full Protection: ", "Full Protection ").split(full).length - 1, 1, name);
+  for (const [name, html] of Object.entries(unset)) assert.ok(!/training happens only if you opt in/.test(text(html)), name);
+});
+
+test("badge request: a platform's own search, recommendation and moderation models are answered apart from other Train use", () => {
+  const words = text(applyPage(unset));
+  assert.ok(words.includes("Do you use creatives' work to Train AI, including generative AI? Leave out models that only run your own search, recommendations or moderation."));
+  assert.ok(words.includes("Do you use it to Train models that only run your own search, recommendations or moderation?"));
+});
+
+test("badge request: the terms and privacy dates are asked only if stated, and their links stay required", () => {
+  const page = applyPage(unset);
+  assert.ok(page.includes('<label>Date those terms took effect, if stated <input name="terms-date" type="date"></label>'));
+  assert.ok(page.includes('<label>Date that policy took effect, if stated <input name="privacy-date" type="date"></label>'));
+  for (const link of ["terms", "privacy"]) assert.ok(page.includes(`<input name="${link}" type="url" required>`), link);
+});
+
+test("badge request: it asks who is covered, does not ask which label the platform wants, and promises a new reading only when told", () => {
+  const page = applyPage(unset);
+  assert.ok(page.includes('<label>Does this apply to every account type, every region and every kind of work? If not, what is left out? <textarea name="coverage" required></textarea></label>'));
+  assert.ok(!/Which label do you believe fits/.test(page));
+  for (const pages of [unset, set]) {
+    const words = text(applyPage(pages));
+    assert.ok(words.includes("When you tell us your terms have changed, we read them again."));
+    assert.ok(!words.includes("When your terms change, we read them again."));
+  }
+});
+
 test("badge request: Train, RAG and Citation are explained and each is asked with the same four answers", () => {
   const words = text(applyPage(unset));
   for (const line of [RIGHT_MEANS.train, RIGHT_MEANS.rag, "Citation means answer-level use, with the source cited."]) assert.ok(words.includes(line), line);
-  for (const name of ["train", "rag", "citation", "sharing"]) {
+  for (const name of ["train", "own-models", "rag", "citation", "sharing"]) {
     const select = applyPage(unset).match(new RegExp(`<select name="${name}" required>([\\s\\S]*?)</select>`))[1];
     assert.deepEqual([...select.matchAll(/<option>([^<]*)<\/option>/g)].map((m) => m[1]), ["Never", "Only when the creative says yes", "Unless the creative says no", "Always"], name);
   }
@@ -129,7 +161,7 @@ test("badge request: Train, RAG and Citation are explained and each is asked wit
 test("badge request: every field reaches the email, and the authority and agreement boxes are required", () => {
   const form = applyPage(unset).match(/<form class="form"[\s\S]*?<\/form>/)[0];
   const names = [...form.matchAll(/<(?:input|select|textarea) name="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(names, ["name", "role", "email", "authority", "platform", "address", "work", "terms", "terms-date", "privacy", "privacy-date", "ai-policy", "ai-policy-date", "train", "rag", "citation", "sharing", "choice", "earlier-work", "changes", "label", "agreement"]);
+  assert.deepEqual(names, ["name", "role", "email", "authority", "platform", "address", "work", "terms", "terms-date", "privacy", "privacy-date", "ai-policy", "ai-policy-date", "train", "own-models", "rag", "citation", "sharing", "choice", "coverage", "earlier-work", "changes", "agreement"]);
   // The email is built from labels, so a field outside a label would be lost without a word.
   assert.equal((form.match(/<label>/g) || []).length, names.length);
   for (const box of ["authority", "agreement"]) assert.match(form, new RegExp(`<input name="${box}" type="checkbox" required>`));
@@ -141,7 +173,7 @@ test("badge request: both states say a person decides and that applying does not
     assert.ok(words.includes("Applying does not earn a badge."));
     assert.ok(words.includes("A person at Credtent reads the terms and decides."));
     assert.ok(!/\bfree\b|\bfee\b|US\$|business days?|\bweeks?\b|within \d/i.test(words), "a fee or a time is named");
-    assert.ok(!/YouTube|Facebook|Instagram|LinkedIn|Medium|Substack|Bluesky|Reddit|TikTok|Vimeo|Ghost|SoundCloud/i.test(words), "a platform is named");
+    assert.ok(!/YouTube|Facebook|Instagram|LinkedIn|Medium|Substack|Bluesky|Reddit|TikTok|Vimeo|Ghost|SoundCloud|Bandcamp|\bCara\b|AutoCrit|BackerKit|DeviantArt|beehiiv|Patreon|Draft2Digital/i.test(words), "a platform is named");
   }
 });
 

@@ -98,7 +98,7 @@ test("Creative Consent: pages that wait for the platform list and the guide say 
 
   const status = "The platform list and the guide are in preparation.";
   const consent = page("org", "creative-consent");
-  assert.ok(comesBefore(consent.text, status, "Your work is protected by default"), "the status is not near the top");
+  assert.ok(comesBefore(consent.text, status, "The platform does not train AI on your work at all"), "the status is not near the top");
   assert.ok(consent.text.includes("Each assessment will show the terms we read, the choices the platform offers, and who is covered."));
   assert.ok(!consent.text.includes("Each assessment shows"));
 

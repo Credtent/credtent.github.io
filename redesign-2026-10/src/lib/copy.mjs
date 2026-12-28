@@ -9,6 +9,12 @@ export const RIGHT_MEANS = {
 };
 export const RIGHTS_EXPLAINED = `${RIGHT_MEANS.train} ${RIGHT_MEANS.rag} ${RIGHT_MEANS.citation}`;
 
+// Creative Consent, Full Protection (EB 2026-12-28, following his overview document): no AI training on members' work at
+// all and no sharing for training whatever is paid; the platform's own search, recommendation and moderation models are
+// allowed. A platform that trains only on opt-in gets Optional Protection at best. The rule is his; this wording is a
+// draft that waits for his yes. Every page takes it from here.
+export const FULL_PROTECTION = "The platform does not train AI on your work at all, and does not share it for AI training, whatever it is paid. The only exception is the platform's own search, recommendation and moderation models.";
+
 export const CAPSULE = {
   comHome: "Credtent is a neutral marketplace that helps content owners and AI companies agree permitted AI uses, value content, and license it for training and for use in AI answers.",
   training: `A Train license from Credtent covers a defined set of works with documented origins, with scope, compensation, and access to new work agreed in the license. ${RIGHT_MEANS.train}`,

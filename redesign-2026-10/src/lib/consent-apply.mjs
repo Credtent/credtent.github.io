@@ -1,7 +1,7 @@
 // credtent.org/creative-consent/apply: where a platform asks for its Creative Consent label and badge (EB 2026-12-28).
 // The new sentences here are drafts that wait for his approval, so the page stays out of search. The three label
-// descriptions and the Train, RAG and Citation sentences are the ones already used on the site.
-import { RIGHTS_EXPLAINED } from "./copy.mjs";
+// descriptions and the Train, RAG and Citation sentences are the same ones the rest of the site uses.
+import { FULL_PROTECTION, RIGHTS_EXPLAINED } from "./copy.mjs";
 import { formSlot } from "./render.mjs";
 
 const PATH = "/creative-consent/apply";
@@ -23,21 +23,22 @@ const FIELDS = `<h3>1. You and your platform</h3>
           ${area("What do creatives post there?", "work")}
           <h3 style="margin-top:28px">2. Your terms</h3>
           ${input("Link to your terms of service", "terms", "url")}
-          ${input("Date those terms took effect", "terms-date", "date")}
+          ${input("Date those terms took effect, if stated", "terms-date", "date", "")}
           ${input("Link to your privacy policy", "privacy", "url")}
-          ${input("Date that policy took effect", "privacy-date", "date")}
+          ${input("Date that policy took effect, if stated", "privacy-date", "date", "")}
           ${input("Link to your AI policy, if you have one", "ai-policy", "url", "")}
           ${input("Date the AI policy took effect", "ai-policy-date", "date", "")}
           <h3 style="margin-top:28px">3. What you do with creatives' work</h3>
           <p class="small">${RIGHTS_EXPLAINED}</p>
-          ${pick("Do you use creatives' work to Train AI?", "train", USE)}
+          ${pick("Do you use creatives' work to Train AI, including generative AI? Leave out models that only run your own search, recommendations or moderation.", "train", USE)}
+          ${pick("Do you use it to Train models that only run your own search, recommendations or moderation?", "own-models", USE)}
           ${pick("Do you use it for RAG?", "rag", USE)}
           ${pick("Do you use it for Citation?", "citation", USE)}
           ${pick("Do you pass it to other companies for AI use?", "sharing", USE)}
           ${area("What choice does a creative have, and where do they find it?", "choice")}
+          ${area("Does this apply to every account type, every region and every kind of work? If not, what is left out?", "coverage")}
           ${pick("Does that choice cover work posted earlier?", "earlier-work", ["Yes", "In part", "No", "There is no choice"])}
           ${area("How do you tell creatives when your terms change?", "changes")}
-          ${pick("Which label do you believe fits?", "label", ["Full Protection", "Optional Protection", "No Protection", "Not sure"])}
           ${tick("I agree that Credtent decides the label from the terms themselves, may publish its reading of them, and may change or withdraw the label when the terms change.", "agreement")}`;
 
 export function consentApplyPage() {
@@ -57,14 +58,14 @@ export function consentApplyPage() {
         <div class="steps" style="margin-top:22px">
           <article class="step"><p class="kicker">01</p><h3>A person reads your terms</h3><p>We read the terms themselves, along with your answers. We may write to you with questions.</p></article>
           <article class="step"><p class="kicker">02</p><h3>Credtent decides the label</h3><p>The label may differ from the one you expected. We write to tell you the decision and the reason.</p></article>
-          <article class="step"><p class="kicker">03</p><h3>The label follows your terms</h3><p>When your terms change, we read them again. The label can change or be withdrawn.</p></article>
+          <article class="step"><p class="kicker">03</p><h3>The label follows your terms</h3><p>When you tell us your terms have changed, we read them again. The label can change or be withdrawn.</p></article>
         </div>
       </div></section>
       <section class="section section-tint"><div class="wrap">
         <h2>The three labels</h2>
         <p class="lede">The label describes how a platform handles AI training. We also ask about RAG and Citation, because your terms may treat them differently.</p>
         <div class="grid-3" style="margin-top:22px">
-          <article class="card"><img src="/brand/consent-full.svg" width="96" height="96" alt=""><h3>Full Protection</h3><p>Your work is protected by default, and AI training happens only if you opt in.</p></article>
+          <article class="card"><img src="/brand/consent-full.svg" width="96" height="96" alt=""><h3>Full Protection</h3><p>${FULL_PROTECTION}</p></article>
           <article class="card"><img src="/brand/consent-optional.svg" width="96" height="96" alt=""><h3>Optional Protection</h3><p>Your work is protected only if you use the platform's opt-out and the opt-out is effective.</p></article>
           <article class="card"><img src="/brand/consent-none.svg" width="96" height="96" alt=""><h3>No Protection</h3><p>The platform's policy gives you no effective way to prevent AI training.</p></article>
         </div>

@@ -54,14 +54,14 @@
         <div class="steps" style="margin-top:22px">
           <article class="step"><p class="kicker">01</p><h3>A person reads your terms</h3><p>We read the terms themselves, along with your answers. We may write to you with questions.</p></article>
           <article class="step"><p class="kicker">02</p><h3>Credtent decides the label</h3><p>The label may differ from the one you expected. We write to tell you the decision and the reason.</p></article>
-          <article class="step"><p class="kicker">03</p><h3>The label follows your terms</h3><p>When your terms change, we read them again. The label can change or be withdrawn.</p></article>
+          <article class="step"><p class="kicker">03</p><h3>The label follows your terms</h3><p>When you tell us your terms have changed, we read them again. The label can change or be withdrawn.</p></article>
         </div>
       </div></section>
       <section class="section section-tint"><div class="wrap">
         <h2>The three labels</h2>
         <p class="lede">The label describes how a platform handles AI training. We also ask about RAG and Citation, because your terms may treat them differently.</p>
         <div class="grid-3" style="margin-top:22px">
-          <article class="card"><img src="/brand/consent-full.svg" width="96" height="96" alt=""><h3>Full Protection</h3><p>Your work is protected by default, and AI training happens only if you opt in.</p></article>
+          <article class="card"><img src="/brand/consent-full.svg" width="96" height="96" alt=""><h3>Full Protection</h3><p>The platform does not train AI on your work at all, and does not share it for AI training, whatever it is paid. The only exception is the platform's own search, recommendation and moderation models.</p></article>
           <article class="card"><img src="/brand/consent-optional.svg" width="96" height="96" alt=""><h3>Optional Protection</h3><p>Your work is protected only if you use the platform's <span class="nb">opt-out</span> and the <span class="nb">opt-out</span> is effective.</p></article>
           <article class="card"><img src="/brand/consent-none.svg" width="96" height="96" alt=""><h3>No Protection</h3><p>The platform's policy gives you no effective way to prevent AI training.</p></article>
         </div>
@@ -80,21 +80,22 @@
           <label>What do creatives post there? <textarea name="work" required></textarea></label>
           <h3 style="margin-top:28px">2. Your terms</h3>
           <label>Link to your terms of service <input name="terms" type="url" required></label>
-          <label>Date those terms took effect <input name="terms-date" type="date" required></label>
+          <label>Date those terms took effect, if stated <input name="terms-date" type="date"></label>
           <label>Link to your privacy policy <input name="privacy" type="url" required></label>
-          <label>Date that policy took effect <input name="privacy-date" type="date" required></label>
+          <label>Date that policy took effect, if stated <input name="privacy-date" type="date"></label>
           <label>Link to your AI policy, if you have one <input name="ai-policy" type="url"></label>
           <label>Date the AI policy took effect <input name="ai-policy-date" type="date"></label>
           <h3 style="margin-top:28px">3. What you do with creatives' work</h3>
           <p class="small">Train means using a work to build or improve an AI model. RAG (retrieval-augmented generation) means an AI system looks a work up when it answers and uses it to form the answer. Citation means answer-level use, with the source cited.</p>
-          <label>Do you use creatives' work to Train AI? <select name="train" required><option value="">Choose one</option><option>Never</option><option>Only when the creative says yes</option><option>Unless the creative says no</option><option>Always</option></select></label>
+          <label>Do you use creatives' work to Train AI, including generative AI? Leave out models that only run your own search, recommendations or moderation. <select name="train" required><option value="">Choose one</option><option>Never</option><option>Only when the creative says yes</option><option>Unless the creative says no</option><option>Always</option></select></label>
+          <label>Do you use it to Train models that only run your own search, recommendations or moderation? <select name="own-models" required><option value="">Choose one</option><option>Never</option><option>Only when the creative says yes</option><option>Unless the creative says no</option><option>Always</option></select></label>
           <label>Do you use it for RAG? <select name="rag" required><option value="">Choose one</option><option>Never</option><option>Only when the creative says yes</option><option>Unless the creative says no</option><option>Always</option></select></label>
           <label>Do you use it for Citation? <select name="citation" required><option value="">Choose one</option><option>Never</option><option>Only when the creative says yes</option><option>Unless the creative says no</option><option>Always</option></select></label>
           <label>Do you pass it to other companies for AI use? <select name="sharing" required><option value="">Choose one</option><option>Never</option><option>Only when the creative says yes</option><option>Unless the creative says no</option><option>Always</option></select></label>
           <label>What choice does a creative have, and where do they find it? <textarea name="choice" required></textarea></label>
+          <label>Does this apply to every account type, every region and every kind of work? If not, what is left out? <textarea name="coverage" required></textarea></label>
           <label>Does that choice cover work posted earlier? <select name="earlier-work" required><option value="">Choose one</option><option>Yes</option><option>In part</option><option>No</option><option>There is no choice</option></select></label>
           <label>How do you tell creatives when your terms change? <textarea name="changes" required></textarea></label>
-          <label>Which label do you believe fits? <select name="label" required><option value="">Choose one</option><option>Full Protection</option><option>Optional Protection</option><option>No Protection</option><option>Not sure</option></select></label>
           <label><span><input name="agreement" type="checkbox" required> I agree that Credtent decides the label from the terms themselves, may publish its reading of them, and may change or withdraw the label when the terms change.</span></label>
           <button class="btn" type="submit">Open in email</button>
           <p class="small">Credtent decides the label from your terms. Sending opens your email app. You can attach a copy of your terms there.</p>

@@ -1,4 +1,4 @@
-import { ADDRESS_HTML, BETA_BUTTON, BETA_LABEL, BETA_REQUEST, BOOK, CAPSULE, OPT_OUT_FLOW, SIGN_IN, price } from "./copy.mjs";
+import { ADDRESS_HTML, BETA_BUTTON, BETA_LABEL, BETA_REQUEST, BOOK, CAPSULE, FULL_PROTECTION, OPT_OUT_FLOW, SIGN_IN, price } from "./copy.mjs";
 import { ORG_ID, bcorpBadge, figure, formSlot, picture } from "./render.mjs";
 import { CREATIVE_SENTENCE, ORG_HERO_SIZES, STEP_ARROWS, orgHero } from "./heroes.mjs";
 import { consentApplyPage } from "./consent-apply.mjs";
@@ -88,7 +88,7 @@ export function orgPages(images) {
           <h2>Know the terms. Keep the choice.</h2>
           <p class="lede">Creative Consent uses three labels to describe how platforms handle AI training. The platform list is in preparation.</p>
           <div class="consent-badges" style="margin-top:24px">
-            <article class="card"><img src="/brand/consent-full.svg" width="96" height="96" alt=""><h3>Full Protection</h3><p>Your work is protected by default, and AI training happens only if you opt in.</p></article>
+            <article class="card"><img src="/brand/consent-full.svg" width="96" height="96" alt=""><h3>Full Protection</h3><p>${FULL_PROTECTION}</p></article>
             <article class="card"><img src="/brand/consent-optional.svg" width="96" height="96" alt=""><h3>Optional Protection</h3><p>Your work is protected only if you use the platform's opt-out and the opt-out is effective.</p></article>
             <article class="card"><img src="/brand/consent-none.svg" width="96" height="96" alt=""><h3>No Protection</h3><p>The platform's policy gives you no effective way to prevent AI training.</p></article>
           </div>
@@ -138,7 +138,7 @@ export function orgPages(images) {
         { q: "Where are the guide and the platform list?", a: "The platform list and the guide are in preparation. Subscribe to Creative Consent updates to hear when they are published." }
       ],
       main: `<section class="section section-tint"><div class="wrap grid-3">
-        <article class="card"><img src="/brand/consent-full.svg" width="96" height="96" alt=""><h3>Full Protection</h3><p>Your work is protected by default, and AI training happens only if you opt in.</p></article>
+        <article class="card"><img src="/brand/consent-full.svg" width="96" height="96" alt=""><h3>Full Protection</h3><p>${FULL_PROTECTION}</p></article>
         <article class="card"><img src="/brand/consent-optional.svg" width="96" height="96" alt=""><h3>Optional Protection</h3><p>Your work is protected only if you use the platform's opt-out and the opt-out is effective.</p></article>
         <article class="card"><img src="/brand/consent-none.svg" width="96" height="96" alt=""><h3>No Protection</h3><p>The platform's policy gives you no effective way to prevent AI training.</p></article>
       </div></section>
@@ -417,7 +417,7 @@ export function orgPages(images) {
         <h2>Creative Consent</h2>
         <p>Creative Consent rates how a platform handles AI training on the work you publish there.</p>
         <ul>
-          <li><strong>Full Protection:</strong> Your work is protected by default, and AI training happens only if you opt in.</li>
+          <li><strong>Full Protection:</strong> ${FULL_PROTECTION}</li>
           <li><strong>Optional Protection:</strong> Your work is protected only if you use the platform's opt-out and the opt-out is effective.</li>
           <li><strong>No Protection:</strong> The platform's policy gives you no effective way to prevent AI training.</li>
         </ul>
