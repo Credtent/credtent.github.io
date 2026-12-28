@@ -202,6 +202,24 @@ test("the auditing offer runs to January 31, 2027 Pacific, and from February 1 t
   assert.deepEqual(ended(new Date("2027-02-01T08:00:00Z")), ["com/pricing/index.html", "org/guides/ai-training-data-licensing/index.html"]);
 });
 
+test("payout: every built page that states the split or the fee names the third-party transaction costs (EB 2026-12-28)", () => {
+  const stated = [];
+  for (const site of ["com", "org"]) for (const f of files(path.join(OUT, site)).filter((f) => /\.(?:html|txt)$/.test(f))) {
+    const rel = path.relative(OUT, f).split(path.sep).join("/");
+    // The Terms keep their own wording.
+    if (rel.includes("/terms-of-service/")) continue;
+    const raw = decode(fs.readFileSync(f, "utf8"));
+    assert.doesNotMatch(raw, /\bgross (?:licensing )?revenue|costs and taxes/i, rel);
+    if (!/\b85\s?\/\s?15\b|Credtent's 15%|15% platform fee/.test(raw)) continue;
+    stated.push(rel);
+    assert.ok(raw.includes("minus third-party transaction costs"), `${rel} leaves the costs out`);
+  }
+  assert.deepEqual(stated.sort(), ["com/about/index.html", "com/content-owners/index.html", "com/faq/index.html", "com/llms.txt", "com/pricing/index.html", "org/guides/ai-training-data-licensing/index.html"]);
+  const guide = page("org", "guides/ai-training-data-licensing").text;
+  assert.ok(guide.includes("Under Credtent's standard 85/15 terms, the rights holders and data providers whose content was licensed receive what Credtent receives, minus Credtent's 15% platform fee, minus third-party transaction costs."));
+  assert.ok(guide.includes("Until then, licensing costs only Credtent's 15% on deals it makes. You receive the rest of each license payment, minus third-party transaction costs."));
+});
+
 test("company map: links show site names, each one distinct and kept on one line", () => {
   const { main } = page("com", "guides/ai-training-data-licensing-companies");
   const tables = main.match(/<table\b[\s\S]*?<\/table>/g).join("\n");

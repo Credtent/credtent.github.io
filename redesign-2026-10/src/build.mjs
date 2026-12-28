@@ -436,7 +436,7 @@ ${LICENSE_SENTENCE}
 ## Company
 - [About](https://credtent.com/about): Credtent, Inc. is a Delaware Public Benefit Corporation and a Certified B Corp, founded by E.R. Burgess and Dr. Galen Buckwalter.
 - [FAQ](https://credtent.com/faq): Answers for AI companies and content owners on licensing scope, documentation, and valuation limits.
-- [Pricing](https://credtent.com/pricing): Licensing is open to anyone at Credtent's 15% on deals it makes, with a paid licensing plan for everyone planned for 2027; auditing (Opt-Out Premium) is US$49 a year for an individual or from US$299 a year for an organization.
+- [Pricing](https://credtent.com/pricing): Licensing is open to anyone at Credtent's 15% on deals it makes, and the rights holder receives the rest of each license payment, minus third-party transaction costs. A paid licensing plan for everyone is planned for 2027; auditing (Opt-Out Premium) is US$49 a year for an individual or from US$299 a year for an organization.
 - [Contact](https://credtent.com/contact): AI companies can use the licensing form. Content owners start an inquiry in the app. Other questions ${formId("comContact") ? "use the short form" : "open an email"}.
 
 ${consentHidden ? "Opt-out" : "Opt-out and Creative Consent"}: see https://credtent.org/llms.txt
