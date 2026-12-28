@@ -1,6 +1,7 @@
 import { ADDRESS_HTML, BETA_BUTTON, BETA_LABEL, BETA_REQUEST, BOOK, CAPSULE, OPT_OUT_FLOW, SIGN_IN, price } from "./copy.mjs";
 import { ORG_ID, bcorpBadge, figure, formSlot, picture } from "./render.mjs";
 import { CREATIVE_SENTENCE, ORG_HERO_SIZES, STEP_ARROWS, orgHero } from "./heroes.mjs";
+import { consentApplyPage } from "./consent-apply.mjs";
 
 export function orgPages(images) {
   const shot = (key, opts = {}) => figure(images[key], opts);
@@ -157,7 +158,9 @@ export function orgPages(images) {
       </div></section>
       <section class="section section-white"><div class="wrap">
         <h2>Represent a platform?</h2>
-        <p class="lede">You can submit a clarification, a correction, or an updated policy for review.</p>
+        <p class="lede">You can submit your terms and request a Creative Consent label and badge.</p>
+        <div class="btn-row"><a class="btn" href="/creative-consent/apply">Request a badge</a></div>
+        <p class="lede" style="margin-top:28px">You can submit a clarification, a correction, or an updated policy for review.</p>
         ${formSlot({
           form: "consentClarification",
           title: "Creative Consent platform clarification",
@@ -186,6 +189,7 @@ export function orgPages(images) {
         })}
       </div></section>`
     },
+    consentApplyPage(),
     {
       path: "/creative-consent/platforms",
       noindex: true,
@@ -419,6 +423,7 @@ export function orgPages(images) {
           <li><strong>No Protection:</strong> The platform's policy gives you no effective way to prevent AI training.</li>
         </ul>
         <p><a href="/creative-consent">Read Creative Consent</a></p>
+        <div class="btn-row"><a class="btn btn-ghost" href="/creative-consent/apply">Request a badge for your platform</a></div>
         <p class="eyebrow" style="margin-top:36px">For AI companies</p>
         <h2>Commercial Safety</h2>
         <p>Commercial Safety is a badge for AI companies, with Full, Guardrail, and Provisional levels.</p>

@@ -529,6 +529,8 @@ function vercel(site, pages) {
       "/resources/use-ai-without-giving-up-judgment/",
       "/creative-consent",
       "/creative-consent/",
+      "/creative-consent/apply",
+      "/creative-consent/apply/",
       "/creative-consent/platforms",
       "/creative-consent/platforms/",
       "/creative-consent/guide",

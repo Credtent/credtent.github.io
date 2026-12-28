@@ -1,4 +1,4 @@
-// The addresses of the four message forms on the new sites. This is the only file to change when a form is made.
+// The addresses of the five message forms on the new sites. This is the only file to change when a form is made.
 //
 // To turn a form on: replace its placeholder with the form's share address from Tally, which looks like
 // https://tally.so/r/AbC123, then rebuild (npm run build). The page shows the form in place of its email button.
@@ -13,5 +13,7 @@ export const FORM_ADDRESSES = {
   // credtent.org/creative-consent, "Represent a platform?"
   consentClarification: "PLACEHOLDER-creative-consent-platform-form",
   // credtent.org/creative-consent, "Get Creative Consent updates."
-  consentUpdates: "PLACEHOLDER-creative-consent-updates-form"
+  consentUpdates: "PLACEHOLDER-creative-consent-updates-form",
+  // credtent.org/creative-consent/apply, where a platform requests its label and badge
+  consentApplication: "PLACEHOLDER-creative-consent-application-form"
 };

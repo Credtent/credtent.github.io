@@ -167,6 +167,24 @@
       ]
     },
     {
+      "source": "/creative-consent/apply",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/creative-consent/apply/",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/creative-consent/platforms",
       "headers": [
         {
@@ -535,6 +553,11 @@
     {
       "source": "/creative-consent/",
       "destination": "https://credtent.org/creative-consent",
+      "statusCode": 301
+    },
+    {
+      "source": "/creative-consent/apply/",
+      "destination": "https://credtent.org/creative-consent/apply",
       "statusCode": 301
     },
     {

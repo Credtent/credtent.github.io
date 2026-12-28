@@ -6,10 +6,11 @@ export const FORMS = {
   comContact: { placeholder: "PLACEHOLDER-credtent-com-contact-form" },
   orgContact: { placeholder: "PLACEHOLDER-credtent-org-contact-form" },
   consentClarification: { placeholder: "PLACEHOLDER-creative-consent-platform-form" },
-  consentUpdates: { placeholder: "PLACEHOLDER-creative-consent-updates-form" }
+  consentUpdates: { placeholder: "PLACEHOLDER-creative-consent-updates-form" },
+  consentApplication: { placeholder: "PLACEHOLDER-creative-consent-application-form" }
 };
 
-// The AI-company licensing form, the investor form, and two retired forms. None of them may stand in for these four.
+// The AI-company licensing form, the investor form, and two retired forms. None of them may stand in for these five.
 const OTHER_FORMS = new Set(["BzbXK7", "2ExeBp", "VL10Ga", "nroELN"]);
 const idOf = (address) => (String(address).match(/^https:\/\/tally\.so\/(?:r|embed)\/([A-Za-z0-9]+)\/?$/) || [])[1] || "";
 

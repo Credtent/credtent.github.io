@@ -76,8 +76,12 @@
     "date": "2026-12-28"
   },
   "org/creative-consent": {
-    "words": "f6da382a9a4c7b6c",
-    "date": "2026-12-24"
+    "words": "3b178974db494946",
+    "date": "2026-12-28"
+  },
+  "org/creative-consent/apply": {
+    "words": "93f093e58fb4c213",
+    "date": "2026-12-28"
   },
   "org/creative-consent/platforms": {
     "words": "ff83eef5d7353286",
@@ -120,8 +124,8 @@
     "date": "2026-12-24"
   },
   "org/badges/": {
-    "words": "5d477ed039fdbfad",
-    "date": "2026-11-10"
+    "words": "cd17bead4cb7a361",
+    "date": "2026-12-28"
   },
   "org/badge-builder": {
     "words": "33f8083f7d395350",

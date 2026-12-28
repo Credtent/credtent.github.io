@@ -8,14 +8,15 @@ import os from "node:os";
 import path from "node:path";
 import vm from "node:vm";
 import { pathToFileURL } from "node:url";
+import { RIGHT_MEANS } from "../src/lib/copy.mjs";
 import { FORMS, formId } from "../src/lib/forms.mjs";
 import { emailForms, formAddressProblems } from "./check-launch.mjs";
 import { SERVICE_PROVIDERS } from "../src/lib/privacy.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const NAMES = ["comContact", "orgContact", "consentClarification", "consentUpdates"];
+const NAMES = ["comContact", "orgContact", "consentClarification", "consentUpdates", "consentApplication"];
 const UNSET = Object.fromEntries(NAMES.map((n) => [n, FORMS[n]?.placeholder]));
-const SET = { comContact: "https://tally.so/r/testA1", orgContact: "https://tally.so/r/testB2", consentClarification: "https://tally.so/embed/testC3", consentUpdates: "https://tally.so/r/testD4/" };
+const SET = { comContact: "https://tally.so/r/testA1", orgContact: "https://tally.so/r/testB2", consentClarification: "https://tally.so/embed/testC3", consentUpdates: "https://tally.so/r/testD4/", consentApplication: "https://tally.so/r/testE5" };
 
 // The real page source with other form addresses: a copy of src/ whose config file is replaced.
 async function pagesWith(addresses) {
@@ -45,15 +46,15 @@ const text = (html) => html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, " ").rep
 const buttons = (html) => [...html.matchAll(/<a class="(btn[^"]*)" href="([^"]*)">([\s\S]*?)<\/a>/g)].map((m) => [text(m[3]), m[2], m[1]]);
 
 // ---------- the config file ----------
-test("forms: there are four, each with its own clearly named placeholder", () => {
+test("forms: there are five, each with its own clearly named placeholder", () => {
   assert.deepEqual(Object.keys(FORMS), NAMES);
   for (const n of NAMES) assert.match(FORMS[n].placeholder, /^PLACEHOLDER-[a-z-]+-form$/);
-  assert.equal(new Set(Object.values(UNSET)).size, 4);
+  assert.equal(new Set(Object.values(UNSET)).size, 5);
 });
 
 test("forms: a placeholder means no address yet, and a Tally share or embed address gives its id", () => {
   for (const n of NAMES) assert.equal(formId(n, UNSET), "");
-  assert.deepEqual(NAMES.map((n) => formId(n, SET)), ["testA1", "testB2", "testC3", "testD4"]);
+  assert.deepEqual(NAMES.map((n) => formId(n, SET)), ["testA1", "testB2", "testC3", "testD4", "testE5"]);
 });
 
 test("forms: anything that is not a placeholder or a form of its own stops the build", () => {
@@ -67,9 +68,9 @@ test("forms: anything that is not a placeholder or a form of its own stops the b
 });
 
 // ---------- publishing ----------
-test("publishing: the launch check names every form that still has its placeholder, and passes once all four are set", () => {
+test("publishing: the launch check names every form that still has its placeholder, and passes once all five are set", () => {
   const problems = formAddressProblems(UNSET);
-  assert.equal(problems.length, 4);
+  assert.equal(problems.length, 5);
   NAMES.forEach((n, i) => assert.ok(problems[i].includes(n) && problems[i].includes(FORMS[n].placeholder), problems[i]));
   assert.deepEqual(formAddressProblems(SET), []);
   assert.equal(formAddressProblems({ ...SET, consentUpdates: UNSET.consentUpdates }).length, 1);
@@ -79,7 +80,8 @@ test("publishing: the launch check names every form that still has its placehold
 test("publishing: a built page whose form only opens an email is found, whatever the config says", () => {
   assert.equal(emailForms(unset["com/contact"]), 1);
   assert.equal(emailForms(unset["org/creative-consent"]), 2);
-  assert.equal(emailForms(set["com/contact"]) + emailForms(set["org/contact"]) + emailForms(set["org/creative-consent"]), 0);
+  assert.equal(emailForms(unset["org/creative-consent/apply"]), 1);
+  assert.equal(emailForms(set["org/creative-consent/apply"]) + emailForms(set["com/contact"]) + emailForms(set["org/contact"]) + emailForms(set["org/creative-consent"]), 0);
 });
 
 // ---------- the pages ----------
@@ -91,8 +93,8 @@ test("before the forms exist, the email buttons stay and no placeholder reaches 
   for (const [name, html] of Object.entries(unset)) assert.ok(!html.includes("PLACEHOLDER-"), name);
 });
 
-test("once the addresses are in, all four forms are embedded and nothing says an email app opens", () => {
-  const at = { "com/contact": ["BzbXK7", "testA1"], "org/contact": ["testB2"], "org/creative-consent": ["testC3", "testD4"] };
+test("once the addresses are in, all five forms are embedded and nothing says an email app opens", () => {
+  const at = { "com/contact": ["BzbXK7", "testA1"], "org/contact": ["testB2"], "org/creative-consent": ["testC3", "testD4"], "org/creative-consent/apply": ["testE5"] };
   for (const [name, ids] of Object.entries(at)) {
     const html = set[name];
     assert.deepEqual([...html.matchAll(/data-tally-src="https:\/\/tally\.so\/embed\/([A-Za-z0-9]+)\?/g)].map((m) => m[1]), ids, name);
@@ -105,6 +107,42 @@ test("once the addresses are in, all four forms are embedded and nothing says an
 
 test("privacy: the credtent.org policy names Tally, as the credtent.com policy does", () => {
   for (const id of ["com", "org"]) assert.match(SERVICE_PROVIDERS[id], /, and Tally to receive messages you send through our /);
+});
+
+// ---------- the Creative Consent badge request (EB 2026-12-28) ----------
+const applyPage = (pages) => mainOf(pages["org/creative-consent/apply"]);
+
+test("badge request: the platform page and the badges page lead to it, and it stays out of search", () => {
+  for (const from of ["org/creative-consent", "org/badges/"]) assert.ok(buttons(mainOf(unset[from])).some((b) => b[1] === "/creative-consent/apply"), from);
+  assert.match(unset["org/creative-consent/apply"], /<meta name="robots" content="noindex/);
+});
+
+test("badge request: Train, RAG and Citation are explained and each is asked with the same four answers", () => {
+  const words = text(applyPage(unset));
+  for (const line of [RIGHT_MEANS.train, RIGHT_MEANS.rag, "Citation means answer-level use, with the source cited."]) assert.ok(words.includes(line), line);
+  for (const name of ["train", "rag", "citation", "sharing"]) {
+    const select = applyPage(unset).match(new RegExp(`<select name="${name}" required>([\\s\\S]*?)</select>`))[1];
+    assert.deepEqual([...select.matchAll(/<option>([^<]*)<\/option>/g)].map((m) => m[1]), ["Never", "Only when the creative says yes", "Unless the creative says no", "Always"], name);
+  }
+});
+
+test("badge request: every field reaches the email, and the authority and agreement boxes are required", () => {
+  const form = applyPage(unset).match(/<form class="form"[\s\S]*?<\/form>/)[0];
+  const names = [...form.matchAll(/<(?:input|select|textarea) name="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(names, ["name", "role", "email", "authority", "platform", "address", "work", "terms", "terms-date", "privacy", "privacy-date", "ai-policy", "ai-policy-date", "train", "rag", "citation", "sharing", "choice", "earlier-work", "changes", "label", "agreement"]);
+  // The email is built from labels, so a field outside a label would be lost without a word.
+  assert.equal((form.match(/<label>/g) || []).length, names.length);
+  for (const box of ["authority", "agreement"]) assert.match(form, new RegExp(`<input name="${box}" type="checkbox" required>`));
+});
+
+test("badge request: both states say a person decides and that applying does not earn a badge, and neither names a fee, a date or a platform", () => {
+  for (const pages of [unset, set]) {
+    const words = text(applyPage(pages));
+    assert.ok(words.includes("Applying does not earn a badge."));
+    assert.ok(words.includes("A person at Credtent reads the terms and decides."));
+    assert.ok(!/\bfree\b|\bfee\b|US\$|business days?|\bweeks?\b|within \d/i.test(words), "a fee or a time is named");
+    assert.ok(!/YouTube|Facebook|Instagram|LinkedIn|Medium|Substack|Bluesky|Reddit|TikTok|Vimeo|Ghost|SoundCloud/i.test(words), "a platform is named");
+  }
 });
 
 // ---------- the beta label and button (EB 2026-12-24 and 2026-12-28) ----------
