@@ -227,6 +227,47 @@ test("the tabletop date (December 31, 2027) does not trip the 2026 rule, and its
   assert.equal(hit("<p>get free auditing through at least 2027</p>", "stale-2026-deadline"), false);
 });
 
+test("the approved plan line (EB 2026-12-24) passes all of 2027 and goes stale from 2028 Pacific", () => {
+  const page = "<p>A paid licensing plan for everyone is planned for 2027.</p>";
+  const at = (iso, id) => { process.env.CHECK_NOW = iso; try { return hit(page, id); } finally { delete process.env.CHECK_NOW; } };
+  assert.equal(at("2027-01-01T00:00:00-08:00", "stale-2026-deadline"), false);
+  assert.equal(at("2027-12-31T23:59:59-08:00", "stale-2027-tabletop-date"), false);
+  assert.equal(at("2028-01-01T00:00:00-08:00", "stale-2027-tabletop-date"), true);
+});
+
+// The auditing offer ends January 31, 2027 (EB 2026-12-24). From February 1 Pacific its lines must be retired.
+test("stale-jan-2027-offer: the January 31, 2027 offer lines pass through January 31 Pacific and fail from February 1", () => {
+  const at = (iso, html) => { process.env.CHECK_NOW = iso; try { return hit(html, "stale-jan-2027-offer"); } finally { delete process.env.CHECK_NOW; } };
+  for (const html of [
+    "<p>Start paying by January 31, 2027, and you will not pay the paid licensing plan planned for 2027 for as long as you keep paying the auditing fee.</p>",
+    "<p>Start paying for auditing by Jan. 31, 2027 and you never pay the paid licensing plan.</p>",
+    '<script type="application/ld+json">{"text":"Anyone who starts paying for auditing by January 31, 2027 will not pay it."}</script>',
+  ]) {
+    assert.equal(at("2027-01-31T23:59:59-08:00", html), false, html);
+    assert.equal(at("2027-02-01T00:00:00-08:00", html), true, html);
+    assert.equal(at("2027-12-31T23:00:00-08:00", html), true, html);
+  }
+  // Other lines, and the sitemap form of the date (a page changed that day), are not the offer.
+  for (const html of [
+    "<p>A paid licensing plan for everyone is planned for 2027.</p>",
+    "<p>free auditing through December 31, 2027, which Credtent may extend.</p>",
+    "<lastmod>2027-01-31</lastmod>",
+  ]) assert.equal(at("2027-02-01T00:00:00-08:00", html), false, html);
+});
+
+// The deals clause came off the plan line on 2026-12-24 (EB). It is refused on any date.
+test("deals-close-clause: the retired clause fails on any date, and the approved plan line passes", () => {
+  const at = (iso, html) => { process.env.CHECK_NOW = iso; try { return hit(html, "deals-close-clause"); } finally { delete process.env.CHECK_NOW; } };
+  for (const iso of ["2026-12-28T12:00:00-08:00", "2027-01-01T00:00:00-08:00", "2028-06-01T00:00:00-07:00"]) {
+    for (const html of [
+      "<p>A paid licensing plan for everyone is planned for 2027, once AI-company deals close.</p>",
+      "<p>until a paid licensing plan arrives in 2027, once AI-company\n deals close, Credtent's only fee</p>",
+      '<script type="application/ld+json">{"text":"planned for 2027, Once AI-company deals close."}</script>',
+    ]) assert.equal(at(iso, html), true, `${iso} ${html}`);
+    assert.equal(at(iso, "<p>A paid licensing plan for everyone is planned for 2027.</p>"), false, iso);
+  }
+});
+
 test("stale-2026-deadline ignores editorial year mentions", () => {
   process.env.CHECK_NOW = "2027-06-01T00:00:00Z";
   try {
