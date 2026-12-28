@@ -674,8 +674,8 @@ export function comPages(images) {
     },
     {
       path: "/pricing",
-      title: "Credtent Pricing: Standard 85/15 Terms, Free Opt-Out",
-      description: "Custom licensing for AI companies, standard 85/15 revenue terms for content partners, a free opt-out for creatives, and published plan prices.",
+      title: "Credtent Pricing: Standard Terms for Partners, Free Opt-Out",
+      description: "Custom licensing for AI companies, standard terms for content partners, a free opt-out for creatives, and published plan prices.",
       eyebrow: "Pricing",
       h1: "Pricing that scales with you.",
       capsule: "AI companies license through custom agreements priced per deal. Creatives can opt out for free, and anyone can license through Credtent for Credtent's 15% on deals it makes. Auditing is US$49 a year for an individual or from US$299 a year for an organization.",

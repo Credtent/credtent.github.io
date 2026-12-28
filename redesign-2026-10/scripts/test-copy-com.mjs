@@ -251,7 +251,7 @@ test("C15: search titles", () => {
   const titles = {
     "/content-owners": "License Your Content to AI Companies | Credtent",
     "/ai-companies": "License Content for Train, RAG and Citation | Credtent",
-    "/pricing": "Credtent Pricing: Standard 85/15 Terms, Free Opt-Out",
+    "/pricing": "Credtent Pricing: Standard Terms for Partners, Free Opt-Out",
     "/faq": "Credtent FAQ: AI Content Licensing Questions"
   };
   for (const [path, title] of Object.entries(titles)) assert.equal(pages.get(path).page.title, title);
