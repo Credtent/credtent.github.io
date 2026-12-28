@@ -241,7 +241,7 @@ for (const [origin, dir] of Object.entries(sites)) {
       }
     }
     // 19: /lws is noindex until Cherryh clears the member page (2026-11-01 review finding), and /standards until
-    // Vonnegut B9 to B12 are resolved (Niven 2026-11-10, drop-in 4).
+    // EB approves its finished text (EB 2026-12-28).
     // 18 since 2026-12-21: the Guild page was removed from the new sites (LD-077), which removed one URL.
     // 2026-12-23: /creative-origin is out of search, and the Unfair Use page names its Substack original as canonical,
     // so new builds list 16. sites/ committed before that still lists both, which is accepted until it is rebuilt.

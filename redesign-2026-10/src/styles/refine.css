@@ -706,6 +706,12 @@ main .diagram-inputs h2.as-h3 { font-size: 18px; margin-bottom: 8px; }
 main .card:has(> h2.as-h3 > a:only-child) h2.as-h3 { font-size: 28px; }
 main .legacy h3.as-h4 { font-size: 16px; margin: 0; }
 
+/* Standards page: each category label sits with its own heading, clear of the section before it, and notes clear the tables. */
+main .std-section { margin-top: 48px; }
+main .std-section h2:first-child { margin-top: 0; }
+main .std-section .kicker + h2 { margin-top: 4px; }
+main .std-note, main .std-table-wrap + p { margin-top: 20px; }
+
 /* Ported pages: their white blocks had text flush against the edge, so on the tinted page they read as a second, uneven margin. */
 main .legacy > section[style*="background:#fff"] { background: transparent !important; }
 /* An essay's full title is a sentence, not a headline. */

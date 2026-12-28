@@ -291,8 +291,19 @@ test("the privacy launch-date placeholder is caught on a privacy page and nowher
   assert.ok(privacyDateProblem("<p>Last Updated: LAUNCH-DATE-PENDING</p>"));
   assert.equal(privacyDateProblem("<p>Last Updated: December 7, 2026</p>"), false);
 });
-test("org/standards stays noindex in production until Vonnegut B9 to B12 clear", () => {
+test("org/standards stays noindex in production until EB approves its text", () => {
   assert.ok(staysNoindex("standards/index.html"));
+});
+test("the content provenance specification may be named on the standards page and its source, nowhere else", async () => {
+  const { specNameAllowed } = await import("./spec-name.mjs");
+  for (const ok of ["src/lib/standards.mjs", "sites/org/standards/index.html", "org/standards/index.html"]) assert.ok(specNameAllowed(ok), ok);
+  for (const no of ["src/lib/org.mjs", "sites/com/standards/index.html", "org/index.html", "org/standards/other/index.html", "com/about/index.html"]) assert.ok(!specNameAllowed(no), no);
+});
+test("no page may say Credtent belongs to, or is approved by, the coalition behind that specification", async () => {
+  const { ruleHit } = await import("./check-launch.mjs");
+  const rule = BANNED.find((b) => b.id === "spec-membership-claim");
+  for (const bad of ["<p>Credtent is a C2PA member.</p>", "<p>We joined the Coalition for Content Provenance and Authenticity in 2025.</p>", "<p>Our badges are C2PA certified.</p>"]) assert.ok(ruleHit(rule, scanText(bad)), bad);
+  for (const good of ["<p>We reference C2PA openly and recommend creatives support tools that work with it.</p>", "<td>Truepic</td><td>Authenticates photos. A member of the C2PA steering committee.</td>"]) assert.ok(!ruleHit(rule, scanText(good)), good);
 });
 test("the built privacy pages carry PRIVACY_LAST_UPDATED (or its placeholder) from src/lib/privacy.mjs", async () => {
   // The production build differs from preview only in robots and headers (src/build.mjs PRODUCTION); the privacy

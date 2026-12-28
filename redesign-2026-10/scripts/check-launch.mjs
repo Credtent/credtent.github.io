@@ -9,6 +9,7 @@ import { CURRENT_TERMS_FILE, CURRENT_TERMS_EFFECTIVE, REVISED_TERMS_DATE, TERMS_
 import { loadPrivateNames, findNames, nameLines, decodeAll, redactLine, binaryText, MISSING_MESSAGE } from "./private-names.mjs";
 import { isBinary, readText, sha256, EM_DASH } from "./text-files.mjs";
 import { audienceWordOutsideCharter } from "./charter-quote.mjs";
+import { claimsSpecMembership, specNameAllowed } from "./spec-name.mjs";
 import { PRIVACY_DATE_PLACEHOLDER } from "../src/lib/privacy.mjs";
 import { UNFAIR_USE } from "../src/lib/search-data.mjs";
 import { FORMS, formId } from "../src/lib/forms.mjs";
@@ -85,7 +86,9 @@ export const BANNED = [
   { id: "round-the-clock", re: /24\/7|around-the-clock/i, siteOnly: true },
   { id: "advisory-council", re: /Advisory Council/i, siteOnly: true },
   { id: "audience-word", test: (text) => audienceWordOutsideCharter(text), siteOnly: true },
-  { id: "locked-spec", re: /\bc2pa\b/i, siteOnly: true }
+  // The standards page may name the specification (spec-name.mjs); no page may claim a tie to the coalition behind it.
+  { id: "locked-spec", re: /\bc2pa\b/i, siteOnly: true },
+  { id: "spec-membership-claim", test: (text) => claimsSpecMembership(text), siteOnly: true }
 ];
 export const ruleHit = (r, text) => (r.test ? r.test(text) : r.re.test(text));
 // Served pages of the live site (GitHub Pages from main) are scanned too until the DNS cutover.
@@ -109,7 +112,7 @@ export function privacyDateProblem(html) {
   return html.includes(PRIVACY_DATE_PLACEHOLDER);
 }
 export function staysNoindex(rel) {
-  // standards/index.html: held out of the index until Vonnegut B9 to B12 are resolved (Niven 2026-11-10, drop-in 4).
+  // standards/index.html: held out of the index until EB approves the finished text; it then launches visible (EB 2026-12-28).
   return rel === "404.html" || rel.startsWith("parking/") || rel === "lws/index.html" || rel === "standards/index.html" || rel === "creative-origin/index.html" || rel.startsWith("terms-of-service/upcoming/") ||
     /^resources\/(what-an-opt-out-can-do|how-to-read-platform-terms|use-ai-without-giving-up-judgment)\/index\.html$/.test(rel) ||
     /^creative-consent(\/(platforms|guide))?\/index\.html$/.test(rel);
@@ -523,6 +526,7 @@ export function run() {
         // Script and JSON strings are fragments joined for scanning, so a space before a comma there is an
         // artifact of the join, not of the page.
         if (b.id === "comma-artifact" && /\.(m?js|cjs|json|webmanifest)$/i.test(rel)) continue;
+        if (b.id === "locked-spec" && specNameAllowed(`${site.id}/${rel}`)) continue;
         const m = ruleHit(b, text);
         // File, line and rule only: page text is never printed, so no name can reach a log.
         if (m) fails.push(`${site.id}/${rel}:${lineOf(checked, b.re || b)}: ${b.id}`);

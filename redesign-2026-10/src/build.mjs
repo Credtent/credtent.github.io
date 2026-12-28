@@ -12,6 +12,7 @@ import { applyPageEdits } from "./lib/page-edits.mjs";
 import { privacyDate } from "./lib/privacy.mjs";
 import { creditLine, renderPage } from "./lib/render.mjs";
 import { stackTables } from "./lib/frame.mjs";
+import { standardsPage } from "./lib/standards.mjs";
 import { addSearchData, datePages, searchableOnly, sitemapXml } from "./lib/search-data.mjs";
 import { securityHeaders } from "./lib/security-headers.mjs";
 import { TERMS_SWAP, UPCOMING_TERMS_PATH, VERBATIM_START, VERBATIM_END, reviseTerms, termsGuard, liveTermsParts } from "./lib/terms.mjs";
@@ -659,17 +660,8 @@ async function main() {
   ];
   const org = [
     ...orgPages(imagesFor.org),
-    legacyPage(SITES.org, "standards.html", "/standards", {
-      // Noindex and out of the sitemap and llms.txt until Vonnegut B9 to B12 are resolved (Niven 2026-11-10, drop-in 4).
-      noindex: true,
-      title: "AI disclosure standards | Credtent",
-      description: "A working catalog of AI disclosure standards: badges, registries, watermarks, and protocols maintained by Credtent.",
-      h1: "A working catalog of AI disclosure standards",
-      eyebrow: "Standards",
-      capsule: "A catalog of disclosure badges, registries, watermarks, and protocols maintained by Credtent.",
-      crumb: "Standards",
-      intro: `<p class="fine">This catalog describes public standards. It is not an endorsement, and it is not a Credtent certification.</p>`
-    }),
+    // Noindex and out of the sitemap and llms.txt until EB approves the finished text (src/lib/standards.mjs).
+    standardsPage(SITES.org.origin),
     legacyPage(SITES.org, "privacy-policy.html", "/privacy-policy", {
       title: `Privacy Policy | ${hostLabel(SITES.org)}`,
       description: "How Credtent collects, uses, and shares personal information on credtent.org for creatives, and how to contact the company about a privacy request.",

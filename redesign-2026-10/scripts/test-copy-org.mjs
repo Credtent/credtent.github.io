@@ -131,12 +131,58 @@ test("blog: no note about how a card was titled", () => {
   assert.ok(!page("org", "blog").text.includes("This card uses a descriptive title"));
 });
 
-test("standards: the packaging sentence is gone, no term reads as a fragment, and the badges link works", () => {
+// The finished standards page (source check of 2026-12-27). Hidden from search until EB approves its text.
+const standardsRows = (main) => [...main.matchAll(/<tbody\b[^>]*>([\s\S]*?)<\/tbody>/g)].map((m) => [...m[1].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)].map((r) => r[1]));
+
+test("standards: the specification has its own name and links to its own site", () => {
   const { main, text: words } = page("org", "standards");
-  assert.ok(!/physical product packaging/i.test(words));
-  assert.ok(!/technical specification(?:\.org|-(?:based|compliant|aware)| scanning)/i.test(words), "a term the filter replaced still reads as a fragment");
-  assert.ok(!/\b(?:implementing|like|reference) CAI technical specification/.test(words), "a replaced term lacks its article");
+  assert.ok(!/CAI technical specification/i.test(words));
+  const first = standardsRows(main)[0][0];
+  assert.match(text(first), /^C2PA \(Coalition for Content Provenance and Authenticity\) /);
+  assert.deepEqual(links(first), [{ href: "https://c2pa.org/", label: "c2pa.org" }]);
+  assert.ok(words.includes("We reference C2PA openly and recommend creatives support tools that work with it."));
+});
+
+test("standards: the number of efforts in the text is the number of table rows", () => {
+  const { main, text: words } = page("org", "standards");
+  const rows = standardsRows(main);
+  assert.deepEqual(rows.map((r) => r.length), [7, 5, 4, 4]);
+  assert.ok(words.includes("This catalog lists twenty separate badge schemes, registries, watermarking systems, licensing protocols, and mandates."));
+  for (const row of rows.flat()) assert.equal(links(row).filter((l) => l.href.startsWith("https://")).length, 1, text(row));
+});
+
+test("standards: statements the source check found wrong or could not verify are gone", () => {
+  const { text: words } = page("org", "standards");
+  for (const gone of [
+    /physical product packaging/i, /open license/i, /v3\.1/i, /Credibility Council/i, /Membership-verified/i, /editor-test/i,
+    /Over 5,000 members/i, /most widely adopted/i, /Linux Foundation/i, /M365/, /Meta Seal/i, /Hardware-secured/i, /originproject/i,
+    /Glaze/, /W3C-developed/i, /Co-founded by/i, /Doug Leeds/i, /require AI tool disclosure/i, /VES On-Set/i, /general-purpose AI model providers/i,
+    /visible labels/i, /\b(?:Suno|Udio|Klay|ElevenLabs|STVDIO)\b/, /Creative Coalition/i, /General Assembly/i, /2026-05-20|By mid-2026|pre-2022/i
+  ]) assert.ok(!gone.test(words), String(gone));
+});
+
+test("standards: the Tower of Babel line names no organization, and early 2024 is said once", () => {
+  const { text: words } = page("org", "standards");
+  assert.ok(words.includes("We call the state of AI disclosure for creative work the Tower of Babel problem."));
+  assert.equal(count(words, "early 2024"), 1);
+});
+
+test("standards: the page date waits for EB's approval, and an unset date cannot be published", async () => {
+  const { STANDARDS_APPROVED, standardsDate } = await import("../src/lib/standards.mjs");
+  const { html, text: words } = page("org", "standards");
+  assert.ok(words.includes(`Last updated ${standardsDate()}`));
+  const blocked = servedProblems("org", "standards/index.html", html).some((p) => p.id === "pending-text" && !p.held);
+  assert.equal(blocked, STANDARDS_APPROVED === "");
+});
+
+test("standards: hidden from search, out of the sitemap and the crawler text file, and its links work", () => {
+  const { html, main } = page("org", "standards");
+  assert.match(html, /<meta name="robots" content="noindex/);
+  for (const f of ["sitemap.xml", "llms.txt"]) assert.ok(!fs.readFileSync(path.join(OUT, "org", f), "utf8").includes("credtent.org/standards"), f);
   assert.equal(links(main).find((l) => l.label === "Browse the badges")?.href, "/badges/");
+  assert.equal(links(main).find((l) => l.label.startsWith("How certification works"))?.href, "https://credtent.com/certified-publisher");
+  assert.equal(links(main).find((l) => l.label === "how to read this page")?.href, "#how-to-read");
+  assert.match(main, /id="how-to-read"/);
 });
 
 test("the auditing offer runs to January 31, 2027 Pacific, and from February 1 the launch check names both pages", () => {
