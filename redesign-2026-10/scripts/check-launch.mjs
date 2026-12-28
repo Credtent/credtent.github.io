@@ -134,8 +134,26 @@ export const PRECONDITIONS = [
     // The last scheduled audit before the pause ran 2026-10-05 (Dick's incident record); a resume date must follow it.
     after: "2026-10-05",
     why: "EB 2026-11-01: launch waits until Credtent's Auditor is running again (Premium copy says works are enrolled in periodic AI model audits). Set AUDITOR_RESUMED=YYYY-MM-DD, the date the first post-pause audit completed."
+  },
+  {
+    env: "PRICE_LEVELS_TESTED",
+    after: "2026-12-27",
+    why: "EB 2026-12-28: price levels tested. Both Opt-Out Premium prices (US$49 a year, and from US$299 a year) go up only after price testing is finished, with the audit wording. Set PRICE_LEVELS_TESTED=YYYY-MM-DD, the date the testing finished."
+  },
+  {
+    env: "PUBLIC_RECORD_PAGE_LIVE",
+    after: "2026-12-27",
+    why: "EB 2026-12-28: a working public record page exists. The registry record claims stay on the sites, so launch waits for the page they describe. Set PUBLIC_RECORD_PAGE_LIVE=YYYY-MM-DD, the date a public record was opened from a badge and read."
   }
 ];
+/** One line per precondition with no valid dated confirmation in `env`; an empty list means launch may proceed. */
+export function preconditionProblems(env = process.env, now = new Date()) {
+  return PRECONDITIONS.filter((pre) => {
+    const v = env[pre.env] || "";
+    const t = /^\d{4}-\d{2}-\d{2}$/.test(v) ? Date.parse(`${v}T00:00:00Z`) : NaN;
+    return Number.isNaN(t) || t > now.getTime() || (pre.after && t <= Date.parse(`${pre.after}T00:00:00Z`));
+  }).map((pre) => `precondition ${pre.env} not confirmed (a YYYY-MM-DD date after ${pre.after || "the pause"} and not in the future): ${pre.why}`);
+}
 // Which plans include AI model audits: Opt-Out Premium only (individuals and rights holders), apart from verified
 // tabletop game companies. The earlier note here said every paid plan did; that is no longer the rule. Launch waits
 // until every signer whose plan includes audits is placed in an audit run. This gate reads totals, not plan names: a
@@ -585,12 +603,7 @@ export function run() {
   const premiumText = visibleText(premium).replace(/\s+/g, " ");
   if (!/Opt-Out Premium for individuals \. US\$49 a year[ .]*Audits for one creative's works\./.test(premiumText) || !/Opt-Out Premium for rights holders \. from US\$299/.test(premiumText)) fails.push("org/index.html: the #premium prices are not labeled \"Opt-Out Premium for individuals US$49 a year\" and \"Opt-Out Premium for rights holders from US$299\"");
   for (const p of LEGACY_ORG_PATHS) if (!resolves(sites.org, p)) fails.push(`org: legacy URL no longer resolves: ${p}`);
-  for (const pre of PRECONDITIONS) {
-    const v = process.env[pre.env] || "";
-    const t = /^\d{4}-\d{2}-\d{2}$/.test(v) ? Date.parse(`${v}T00:00:00Z`) : NaN;
-    const ok = !Number.isNaN(t) && t <= Date.now() && (!pre.after || t > Date.parse(`${pre.after}T00:00:00Z`));
-    if (!ok) (MODE === "production" ? fails : warns).push(`precondition ${pre.env} not confirmed (a YYYY-MM-DD date after ${pre.after || "the pause"} and not in the future): ${pre.why}`);
-  }
+  for (const problem of preconditionProblems()) (MODE === "production" ? fails : warns).push(problem);
   for (const problem of formAddressProblems()) (MODE === "production" ? fails : warns).push(problem);
   for (const problem of auditCoverageProblems()) (MODE === "production" ? fails : warns).push(`precondition audit coverage: ${problem}`);
   return { fails, reviews, warns };

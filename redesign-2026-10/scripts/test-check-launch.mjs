@@ -302,8 +302,25 @@ test("the content provenance specification may be named on the standards page an
 test("no page may say Credtent belongs to, or is approved by, the coalition behind that specification", async () => {
   const { ruleHit } = await import("./check-launch.mjs");
   const rule = BANNED.find((b) => b.id === "spec-membership-claim");
-  for (const bad of ["<p>Credtent is a C2PA member.</p>", "<p>We joined the Coalition for Content Provenance and Authenticity in 2025.</p>", "<p>Our badges are C2PA certified.</p>"]) assert.ok(ruleHit(rule, scanText(bad)), bad);
+  for (const bad of ["<p>Credtent is a C2PA member.</p>", "<p>We joined the Coalition for Content Provenance and Authenticity in 2025.</p>", "<p>Our badges are C2PA certified.</p>",
+    "<p>Credtent sits on the C2PA steering committee.</p>", "<p>Credtent is part of the Coalition for Content Provenance and Authenticity.</p>",
+    "<p>Our badges carry the C2PA seal.</p>", "<p>Our badges have C2PA approval.</p>", "<p>Credtent is recognized by C2PA.</p>",
+    "<p>Credtent is a founding supporter of C2PA.</p>", "<p>Credtent is a contributor to C2PA.</p>"]) assert.ok(ruleHit(rule, scanText(bad)), bad);
   for (const good of ["<p>We reference C2PA openly and recommend creatives support tools that work with it.</p>", "<td>Truepic</td><td>Authenticates photos. A member of the C2PA steering committee.</td>"]) assert.ok(!ruleHit(rule, scanText(good)), good);
+});
+test("launch waits on the auditor, tested price levels and a working public record page (EB 2026-11-01 and 2026-12-28)", async () => {
+  const { preconditionProblems } = await import("./check-launch.mjs");
+  const now = new Date("2027-02-10T12:00:00Z");
+  const all = { AUDITOR_RESUMED: "2027-02-01", PRICE_LEVELS_TESTED: "2027-02-01", PUBLIC_RECORD_PAGE_LIVE: "2027-02-01" };
+  assert.deepEqual(preconditionProblems({}, now).map((p) => p.split(" ")[1]), Object.keys(all));
+  assert.deepEqual(preconditionProblems(all, now), []);
+  for (const key of Object.keys(all)) {
+    for (const value of [undefined, "yes", "2026-10-01", "2027-02-11"]) {
+      const problems = preconditionProblems({ ...all, [key]: value }, now);
+      assert.equal(problems.length, 1, `${key}=${value}`);
+      assert.ok(problems[0].startsWith(`precondition ${key} not confirmed`), problems[0]);
+    }
+  }
 });
 test("the built privacy pages carry PRIVACY_LAST_UPDATED (or its placeholder) from src/lib/privacy.mjs", async () => {
   // The production build differs from preview only in robots and headers (src/build.mjs PRODUCTION); the privacy

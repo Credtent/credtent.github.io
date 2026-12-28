@@ -93,10 +93,14 @@ test("Creative Consent: pages that wait for the platform list and the guide say 
   const home = page("org", "");
   assert.ok(home.text.includes("Creative Consent uses three labels to describe how platforms handle AI training. The platform list is in preparation."));
   assert.ok(!home.text.includes("See how the platforms where you publish handle AI training"));
+  assert.ok(home.text.includes("You can record your AI-training preferences and learn your options."));
+  assert.ok(!home.text.includes("see how the platforms you use treat your work"));
 
   const status = "The platform list and the guide are in preparation.";
   const consent = page("org", "creative-consent");
   assert.ok(comesBefore(consent.text, status, "Your work is protected by default"), "the status is not near the top");
+  assert.ok(consent.text.includes("Each assessment will show the terms we read, the choices the platform offers, and who is covered."));
+  assert.ok(!consent.text.includes("Each assessment shows"));
 
   const list = page("org", "creative-consent/platforms");
   assert.ok(list.text.includes("The platform list is in preparation. It will show each platform's policy, the choices it offers, and its Creative Consent label."));
@@ -125,6 +129,10 @@ test("Creative Origin: the page points to the badge builder and stays out of sea
   assert.match(html, /<meta name="robots" content="noindex/);
   assert.ok(!fs.readFileSync(path.join(OUT, "org", "sitemap.xml"), "utf8").includes("/creative-origin"));
   assert.ok(!page("org", "badge-builder").text.includes("Open the multi-format composer"));
+  // EB 2026-12-28: no page promises the composer.
+  assert.match(html, /<meta name="description" content="The multi-format Creative Origin composer is not available right now\.">/);
+  assert.ok(words.includes("For a work with one label, the free badge builder makes a badge you can download."));
+  for (const f of files(path.join(OUT, "org"))) assert.doesNotMatch(fs.readFileSync(f, "utf8"), /composer (?:lives|builds)/i, path.relative(OUT, f));
 });
 
 test("blog: no note about how a card was titled", () => {

@@ -36,7 +36,7 @@ export function orgPages(images) {
           <p class="eyebrow">For the work you make</p>
           <h2>Whatever you create, your choices matter.</h2>
           <p>${CREATIVE_SENTENCE}</p>
-          <p class="lede">You can record your AI-training preferences, see how the platforms you use treat your work, and learn your options.</p>
+          <p class="lede">You can record your AI-training preferences and learn your options.</p>
           <p style="margin-top:14px">Would you rather license your work and be paid for it? <a href="https://credtent.com/content-owners">See how licensing works</a>.</p>
           <div class="photo-band">
             <figure>${shot("writer", { sizes: "(min-width: 1000px) 50vw, 100vw" }).replace(/^<figure class="shot">|<\/figure>/g, "")}<figcaption>For the words you write.</figcaption></figure>
@@ -145,7 +145,7 @@ export function orgPages(images) {
       <section class="section section-white"><div class="wrap">
         <p class="eyebrow">An assessment you can inspect</p>
         <h2>See the reason. See the source.</h2>
-        <p class="lede">Each assessment shows the terms we read, the choices the platform offers, and who is covered.</p>
+        <p class="lede">Each assessment will show the terms we read, the choices the platform offers, and who is covered.</p>
         <div class="steps" style="margin-top:22px">
           <article class="step"><p class="kicker">01</p><h3>Policy and version</h3><p>We record the original terms, policy links, review date, region, and account scope.</p></article>
           <article class="step"><p class="kicker">02</p><h3>Available choices</h3><p>We note the training default, the opt-in and opt-out choices, and differences between account types.</p></article>
@@ -413,7 +413,6 @@ export function orgPages(images) {
         </ul>
         <p class="note">A free badge is a disclosure, not a certification.</p>
         <div class="btn-row"><a class="btn" href="/badge-builder">Build your free badge</a><a class="btn btn-ghost" href="https://credtent.com/certified-publisher">Get the certified seal</a></div>
-        <p class="small">If your work mixes formats, the <a href="/creative-origin">multi-format composer</a> builds one origin bar for text, art, music, code, video, and voices. It shows the earlier badge designs.</p>
         <p class="eyebrow" style="margin-top:36px">For platforms</p>
         <h2>Creative Consent</h2>
         <p>Creative Consent rates how a platform handles AI training on the work you publish there.</p>
@@ -656,10 +655,10 @@ export function orgPages(images) {
       path: "/creative-origin",
       noindex: true,
       title: "Creative Origin | Credtent",
-      description: "The multi-format Creative Origin composer lives on the Credtent registry.",
+      description: "The multi-format Creative Origin composer is not available right now.",
       eyebrow: "Creative Origin",
       h1: "The multi-format composer is not available right now.",
-      capsule: "The multi-format Creative Origin composer builds one origin bar for works that mix text, art, music, code, video, and voices.",
+      capsule: "For a work with one label, the free badge builder makes a badge you can download.",
       crumbs: [{ name: "Creative Origin", href: "https://credtent.org/creative-origin" }],
       faq: [],
       main: `<section class="section"><div class="wrap prose"><div class="btn-row"><a class="btn" href="/badge-builder">Use the badge builder</a></div>

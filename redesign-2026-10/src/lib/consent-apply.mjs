@@ -1,12 +1,10 @@
 // credtent.org/creative-consent/apply: where a platform asks for its Creative Consent label and badge (EB 2026-12-28).
 // The new sentences here are drafts that wait for his approval, so the page stays out of search. The three label
 // descriptions and the Train, RAG and Citation sentences are the ones already used on the site.
-import { RIGHT_MEANS } from "./copy.mjs";
+import { RIGHTS_EXPLAINED } from "./copy.mjs";
 import { formSlot } from "./render.mjs";
 
 const PATH = "/creative-consent/apply";
-// The Citation sentence EB approved on 2026-12-28. Use RIGHT_MEANS.citation once copy.mjs carries the same words.
-const CITATION_MEANS = "Citation means answer-level use, with the source cited.";
 const USE = ["Never", "Only when the creative says yes", "Unless the creative says no", "Always"];
 
 // Each field sits in a label, because the email is built from the labels (inquiryForm in render.mjs).
@@ -31,7 +29,7 @@ const FIELDS = `<h3>1. You and your platform</h3>
           ${input("Link to your AI policy, if you have one", "ai-policy", "url", "")}
           ${input("Date the AI policy took effect", "ai-policy-date", "date", "")}
           <h3 style="margin-top:28px">3. What you do with creatives' work</h3>
-          <p class="small">${RIGHT_MEANS.train} ${RIGHT_MEANS.rag} ${CITATION_MEANS}</p>
+          <p class="small">${RIGHTS_EXPLAINED}</p>
           ${pick("Do you use creatives' work to Train AI?", "train", USE)}
           ${pick("Do you use it for RAG?", "rag", USE)}
           ${pick("Do you use it for Citation?", "citation", USE)}

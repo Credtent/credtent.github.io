@@ -64,6 +64,13 @@ test("C4 and C5: the valuation card and questions", () => {
   lacks("/valuation", "valuation figures");
 });
 
+test("the pricing list and the services card separate the free Baseline from the paid valuation (EB 2026-12-28)", () => {
+  assert.match(cardOf("/pricing", "Licensing for individuals"), /<li>Free Baseline count of your works<\/li>/);
+  assert.doesNotMatch(mainOf("/pricing"), /<li>Content valuation<\/li>/);
+  assert.equal(textOf(cardOf("/services", "Content valuation")), "Content valuation A paid custom valuation gives you an informed starting point for a price conversation. Explore content valuation");
+  lacks("/services", "qualitative context for a pricing conversation");
+});
+
 test("every passage that mentions the Baseline says it is a count, and none calls it a valuation of worth", () => {
   let seen = 0;
   for (const [path, { html }] of pages) {
@@ -129,11 +136,11 @@ test("both citation buttons open the AI-company form", () => {
 });
 
 // EB 2026-12-28: the sites name the three licensed rights Train, RAG and Citation, each with an explanation in the page
-// text on first use. The three sentences below wait for his approval; src/lib/copy.mjs (RIGHT_MEANS) holds them once.
+// text on first use. He approved the three sentences below that day; src/lib/copy.mjs (RIGHT_MEANS) holds them once.
 const MEANS = {
   train: "Train means using a work to build or improve an AI model.",
   rag: "RAG (retrieval-augmented generation) means an AI system looks a work up when it answers and uses it to form the answer.",
-  citation: "Citation means a work appears in an AI answer only with the source named, and with a short excerpt at most."
+  citation: "Citation means answer-level use, with the source cited."
 };
 const ALL_THREE = `${MEANS.train} ${MEANS.rag} ${MEANS.citation}`;
 const TRAIN_SUMMARY = `A Train license from Credtent covers a defined set of works with documented origins, with scope, compensation, and access to new work agreed in the license. ${MEANS.train}`;
@@ -243,7 +250,7 @@ test("C14: the certified publisher page promises no public registry record", () 
 test("C15: search titles", () => {
   const titles = {
     "/content-owners": "License Your Content to AI Companies | Credtent",
-    "/ai-companies": "License Content for AI Training and Citation | Credtent",
+    "/ai-companies": "License Content for Train, RAG and Citation | Credtent",
     "/pricing": "Credtent Pricing: Standard 85/15 Terms, Free Opt-Out",
     "/faq": "Credtent FAQ: AI Content Licensing Questions"
   };
