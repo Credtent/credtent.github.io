@@ -213,8 +213,8 @@ function footer(site, cookieSettings, disclosures = "", frozen = false) {
         <p class="footer-title">For companies</p>
         <ul>
           <li><a href="https://credtent.com/valuation">Valuation</a></li>
-          <li><a href="https://credtent.com/ai-training">AI training</a></li>
-          <li><a href="https://credtent.com/citation-licensing">Citations</a></li>
+          <li><a href="https://credtent.com/ai-training">${frozen ? "AI training" : "Train licensing"}</a></li>
+          <li><a href="https://credtent.com/citation-licensing">${frozen ? "Citations" : "Citation licensing"}</a></li>
           <li><a href="https://credtent.com/services">Services</a></li>${companyLinks}
         </ul>
       </div>

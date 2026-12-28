@@ -6,7 +6,7 @@
 // While a placeholder is here, that page keeps its email button. The sites cannot be published with a placeholder:
 // npm run check:production fails and names it.
 export const FORM_ADDRESSES = {
-  // credtent.com/contact, "Valuation, citation licensing, or another question"
+  // credtent.com/contact, "Valuation, Citation licensing, or another question"
   comContact: "PLACEHOLDER-credtent-com-contact-form",
   // credtent.org/contact, which also takes the "Ask to join the beta" requests
   orgContact: "PLACEHOLDER-credtent-org-contact-form",

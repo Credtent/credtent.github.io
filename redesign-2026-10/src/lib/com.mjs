@@ -1,4 +1,4 @@
-import { ADDRESS_HTML, BETA_BUTTON, BETA_LABEL, BOOK, CAPSULE, CONTENT_PARTNER_INQUIRY, LICENSE_SENTENCE, OPT_OUT_FLOW, SIGN_UP } from "./copy.mjs";
+import { ADDRESS_HTML, BETA_BUTTON, BETA_LABEL, BOOK, CAPSULE, CONTENT_PARTNER_INQUIRY, LICENSE_SENTENCE, OPT_OUT_FLOW, RIGHTS_EXPLAINED, RIGHT_MEANS, SIGN_UP } from "./copy.mjs";
 import { ORG_ID, diagramHtml, figure, formSlot, picture, tallyEmbed } from "./render.mjs";
 import { COM_HERO_SIZES, comHero } from "./heroes.mjs";
 
@@ -80,6 +80,7 @@ export function comPages(images) {
           <p class="eyebrow">Two sides. Shared opportunity.</p>
           <h2 class="h2-wide">A neutral marketplace connecting content owners <br class="br-desk">and AI companies.</h2>
           <p class="capsule">${CAPSULE.comHome}</p>
+          <p class="note">${RIGHTS_EXPLAINED}</p>
           <div class="grid-2" style="margin-top:28px">
             <article class="card">
               ${hero("editor", { sizes: "(min-width: 1000px) 480px, 100vw" }).replace('class="shot"', 'class="shot"')}
@@ -93,7 +94,7 @@ export function comPages(images) {
               ${hero("aiTeam", { sizes: "(min-width: 1000px) 480px, 100vw" })}
               <p class="kicker">AI Companies</p>
               <h3>Find content for training and AI citation rights.</h3>
-              <p>License work for AI training, retrieval-augmented generation (RAG), and AI answers with citation rights.</p>
+              <p>License work for Train, RAG and Citation.</p>
               <p class="note">${LICENSE_SENTENCE}</p>
               <p><a href="/ai-training">Explore content licensing</a></p>
             </article>
@@ -128,12 +129,12 @@ export function comPages(images) {
             <p class="eyebrow">Full-cycle licensing</p>
             <h2>Agree how AI can use your content.</h2>
             <p class="lede">Training rights and use in AI answers are agreed separately, and each has its own terms.</p>
-            <h3 style="margin-top:22px">AI training rights</h3>
-            <p>License a defined set of works with documented origins. The license sets training scope, compensation, and access to new work from creatives and subject-matter experts.</p>
-            <p><a href="/ai-training">Explore training licensing</a></p>
+            <h3 style="margin-top:22px">Train</h3>
+            <p>License a defined set of works with documented origins. The Train license sets scope, compensation, and access to new work from creatives and subject-matter experts.</p>
+            <p><a href="/ai-training">Explore Train licensing</a></p>
             <h3 style="margin-top:22px">Use in AI answers</h3>
-            <p>Generative Results Referencing (GRR) sets how much of your work an AI answer may show, how it credits and links to you, and how you are paid, including for appearances that earn no click.</p>
-            <p><a href="/citation-licensing">Explore citation licensing</a></p>
+            <p>A Citation license sets how much of your work an AI answer may show, how it credits and links to you, and how you are paid, including for appearances that earn no click.</p>
+            <p><a href="/citation-licensing">Explore Citation licensing</a></p>
           </div>
         </div>
         <div class="wrap media-wide">${hero("podcast", { sizes: "(min-width: 1120px) 1064px, 100vw" })}</div>
@@ -192,8 +193,8 @@ export function comPages(images) {
         </div>
         <div class="grid-3" style="margin-top:24px">
           <article class="card"><h3>Valuation</h3><p>A valuation gives you an informed starting point for a price conversation, with no public score and no promised price.</p><p><a href="/valuation">Explore content valuation</a></p></article>
-          <article class="card"><h3>Training licensing</h3><p>Define the works, the rights, and access to new work.</p><p><a href="/ai-training">Explore training licensing</a></p></article>
-          <article class="card"><h3>Citation licensing</h3><p>Set excerpt limits, attribution, and compensation when work appears in AI answers.</p><p><a href="/citation-licensing">Explore citation licensing</a></p></article>
+          <article class="card"><h3>Train licensing</h3><p>${RIGHT_MEANS.train} Define the works, the rights, and access to new work.</p><p><a href="/ai-training">Explore Train licensing</a></p></article>
+          <article class="card"><h3>Citation licensing</h3><p>${RIGHT_MEANS.citation} Set excerpt limits, attribution, and compensation.</p><p><a href="/citation-licensing">Explore Citation licensing</a></p></article>
         </div>
       </div></section>
       <section class="section"><div class="wrap">
@@ -221,6 +222,7 @@ export function comPages(images) {
       eyebrow: "AI Companies",
       h1: "Find content for training and AI citation rights.",
       capsule: "Credtent arranges AI training and AI answer licenses for work that publishers, studios, archives, and data providers chose to offer, with a named manifest and disclosure pack.",
+      capsuleNote: RIGHTS_EXPLAINED,
       lede: "One standard contract and one NDA give you access to many rights holders.",
       crumbs: [{ name: "AI companies", href: "https://credtent.com/ai-companies" }],
       actions: `<div class="btn-row"><a class="btn" href="/contact#ai-licensing">Request a licensing call</a><a class="btn btn-ghost" href="#how-it-works">See how it works</a></div>`,
@@ -230,7 +232,7 @@ export function comPages(images) {
       faq: [
         { q: "What comes with a Credtent license?", a: "The rights the contracting rights holders warranted, a named manifest of the works, and a disclosure pack your counsel can use for EU AI Act Art. 53 and California AB 2013 filings. Those laws still apply to you as the developer, and any indemnity is only what the signed license says." },
         { q: "Can you license content we already trained on?", a: "We can structure a going-forward license and a covenant not to sue over past use from the rights holders who sign, limited to the named works. Neither one binds a rights holder who did not sign, and neither one satisfies the developer's regulatory obligations." },
-        { q: "Does citation permission include training?", a: "No. Training and citation in AI answers are agreed separately. A source link on its own does not grant training permission." }
+        { q: "Does a Citation license include Train?", a: "No. Train and Citation are agreed separately. A source link on its own does not grant a Train license." }
       ],
       main: `
       <section class="section section-white">
@@ -286,8 +288,8 @@ export function comPages(images) {
       </section>
       <section class="section section-white">
         <div class="wrap grid-2">
-          <article class="card"><h3>AI training licensing</h3><p>License a defined set of works with documented origins, agreed scope and compensation, and access to new work.</p><p><a href="/ai-training">Read how training licensing works</a></p></article>
-          <article class="card"><h3>Citation licensing</h3><p>Excerpt limits, attribution and citation, source links, and compensation for licensed appearances in AI answers.</p><p><a href="/citation-licensing">Read how citation licensing works</a></p></article>
+          <article class="card"><h3>Train licensing</h3><p>License a defined set of works with documented origins, agreed scope and compensation, and access to new work.</p><p><a href="/ai-training">Read how Train licensing works</a></p></article>
+          <article class="card"><h3>Citation licensing</h3><p>Excerpt limits, attribution and citation, source links, and compensation for licensed appearances in AI answers.</p><p><a href="/citation-licensing">Read how Citation licensing works</a></p></article>
         </div>
       </section>
       <section class="section section-tint">
@@ -302,7 +304,7 @@ export function comPages(images) {
     {
       path: "/services",
       title: "Services | Credtent",
-      description: "Valuation, AI training licensing, citation licensing, and auditing.",
+      description: "Valuation, Train licensing, Citation licensing, and auditing.",
       eyebrow: "Services",
       h1: "Services for both sides of a license.",
       capsule: "Credtent offers four services: content valuation, AI training licensing, licensing for AI answers (Generative Results Referencing), and periodic AI model audits.",
@@ -315,28 +317,28 @@ export function comPages(images) {
         <h2>What does Credtent offer?</h2>
         <div class="grid-2" style="margin-top:24px">
         <article class="card"><h3>Content valuation</h3><p>A valuation gives qualitative context for a pricing conversation.</p><p><a href="/valuation">Explore content valuation</a></p></article>
-        <article class="card"><h3>AI training licensing</h3><p>License a defined set of works for model training, with documented origins.</p><p><a href="/ai-training">Explore training licensing</a></p></article>
-        <article class="card"><h3>Citation licensing</h3><p>License how your work appears in AI answers, with excerpt limits, credit, and payment.</p><p><a href="/citation-licensing">Explore citation licensing</a></p></article>
+        <article class="card"><h3>Train licensing</h3><p>${RIGHT_MEANS.train} License a defined set of works, with documented origins.</p><p><a href="/ai-training">Explore Train licensing</a></p></article>
+        <article class="card"><h3>Citation licensing</h3><p>${RIGHT_MEANS.citation} The license sets excerpt limits, credit, and payment.</p><p><a href="/citation-licensing">Explore Citation licensing</a></p></article>
         <article class="card"><h3>Auditing</h3><p>Opt-Out Premium enrolls works in Credtent's periodic AI model audits. Licensing does not include audits.</p><p><a href="https://credtent.org/resources/auditing">Read how auditing works</a></p></article>
         </div>
       </div></section>`
     },
     {
       path: "/citation-licensing",
-      title: "Citation licensing (GRR) | Credtent",
+      title: "Citation licensing | Credtent",
       description: "Set excerpt limits, support visits to the source, and agree compensation for licensed appearances in AI answers.",
       eyebrow: "Your content in AI answers",
       h1: "More control over your content in AI answers.",
       capsule: CAPSULE.citation,
-      actions: `<div class="btn-row"><a class="btn" href="/contact#ai-licensing">Talk about citation licensing</a></div>`,
+      actions: `<div class="btn-row"><a class="btn" href="/contact#ai-licensing">Talk about Citation licensing</a></div>`,
       media: hero("citation", { priority: true, sizes: "(min-width: 1000px) 560px, 100vw" }),
       preload: preload("citation"),
       crumbs: [{ name: "Citation licensing", href: "https://credtent.com/citation-licensing" }],
-      extraLd: [serviceNode("https://credtent.com/citation-licensing#service", "Generative Results Referencing", CAPSULE.citation)],
+      extraLd: [serviceNode("https://credtent.com/citation-licensing#service", "Citation licensing", CAPSULE.citation)],
       faq: [
-        { q: "What is GRR?", a: CAPSULE.citation },
-        { q: "Are source visits promised?", a: "No. Source visits are not guaranteed. Compensation and display limits depend on the agreement." },
-        { q: "Does a citation license include training?", a: "No. Agree training scope explicitly. A source link alone does not establish permission." }
+        { q: "What is Citation?", a: CAPSULE.citation },
+        { q: "Are source visits promised?", a: "No. Source visits are not guaranteed. Compensation and excerpt limits depend on the agreement." },
+        { q: "Does a Citation license include Train?", a: "No. Train is a separate right and is agreed explicitly. A source link alone does not establish permission." }
       ],
       main: `<section class="section section-white"><div class="wrap grid-3">
         <article class="card"><h3>Support source visits.</h3><p>Prominent attribution and source links invite people to explore the original article, image, audio, or video.</p></article>
@@ -348,7 +350,7 @@ export function comPages(images) {
         <h2>Make the relationship explicit.</h2>
         <div class="grid-2" style="margin-top:24px">
           <article class="card"><h3>For creatives</h3><p>Agree on attribution, excerpts, and compensation, and tell AI companies how you want your work used.</p><p><a href="/content-owners">Explore your options</a></p></article>
-          <article class="card"><h3>For AI companies</h3><p>Secure clear permissions, provide accurate attribution, agree compensation, and respond to creative notices.</p><p><a href="/contact#ai-licensing">Talk about citation licensing</a></p></article>
+          <article class="card"><h3>For AI companies</h3><p>Secure clear permissions, provide accurate attribution, agree compensation, and respond to creative notices.</p><p><a href="/contact#ai-licensing">Talk about Citation licensing</a></p></article>
         </div>
       </div></section>
       <section class="section section-white"><div class="wrap">
@@ -372,9 +374,9 @@ export function comPages(images) {
         </blockquote>
         <p>Anything the AI adds appears apart from the publisher's licensed words.</p>
         <div class="grid-3" style="margin-top:20px">
-          <article class="card"><h3>Display and attribution</h3><p>Specify excerpt limits, source naming, visible source links, and permitted media.</p></article>
+          <article class="card"><h3>Excerpts and attribution</h3><p>Specify excerpt limits, source naming, visible source links, and permitted media.</p></article>
           <article class="card"><h3>Payments and reporting</h3><p>Agree compensation, usage records, responsibilities, and follow-up.</p></article>
-          <article class="card"><h3>Training is a separate right</h3><p>Agree training scope explicitly. A source link alone does not establish permission.</p></article>
+          <article class="card"><h3>Train is a separate right</h3><p>${RIGHT_MEANS.train} Agree it explicitly. A source link alone does not establish permission.</p></article>
         </div>
       </div></section>`
     },
@@ -444,19 +446,19 @@ export function comPages(images) {
     },
     {
       path: "/ai-training",
-      title: "AI training licensing | Credtent",
+      title: "Train licensing | Credtent",
       description: "License content from creatives and subject-matter experts, with a named list of works and separate training and display rights.",
       eyebrow: "Services / For AI companies",
       h1: "Build on expertise. Keep it fresh.",
       capsule: CAPSULE.training,
-      actions: `<div class="btn-row"><a class="btn" href="/contact#ai-licensing">Discuss training licensing</a></div>`,
+      actions: `<div class="btn-row"><a class="btn" href="/contact#ai-licensing">Discuss Train licensing</a></div>`,
       media: hero("training", { priority: true }),
       preload: preload("training"),
-      crumbs: [{ name: "Services", href: "https://credtent.com/services" }, { name: "AI training licensing", href: "https://credtent.com/ai-training" }],
-      extraLd: [serviceNode("https://credtent.com/ai-training#service", "AI training licensing", CAPSULE.training)],
+      crumbs: [{ name: "Services", href: "https://credtent.com/services" }, { name: "Train licensing", href: "https://credtent.com/ai-training" }],
+      extraLd: [serviceNode("https://credtent.com/ai-training#service", "Train licensing", CAPSULE.training)],
       faq: [
         { q: "What does the license include?", a: LICENSE_SENTENCE },
-        { q: "Does a training license require payment forever?", a: "A training license does not automatically require recurring payments for every continued model use. Specific contracts define the scope, duration, compensation, and renewal arrangements." },
+        { q: "Does a Train license require payment forever?", a: "A Train license does not automatically require recurring payments for every continued model use. Specific contracts define the scope, duration, compensation, and renewal arrangements." },
         { q: "Do the research notes prove a license prevents model collapse?", a: "No. The studies support attention to data origins and careful selection. They do not show that buying a license prevents model collapse." }
       ],
       main: `<section class="section section-white"><div class="wrap">
@@ -489,7 +491,7 @@ export function comPages(images) {
         <p>These studies support attention to data origins, diversity, and careful selection. They do not show that all synthetic data is harmful, that human authorship alone guarantees quality, or that buying a license prevents model collapse.</p>
         <h2>Permission, context, and partnership.</h2>
         <p>Credtent connects AI teams with content owners, assesses value, and helps both sides agree on clear terms. The research above describes the field, and it is separate from what Credtent offers.</p>
-        <p><a href="/valuation">Explore content valuation</a> · <a href="/citation-licensing">Explore citation licensing</a></p>
+        <p><a href="/valuation">Explore content valuation</a> · <a href="/citation-licensing">Explore Citation licensing</a></p>
         <div class="btn-row"><a class="btn" href="/contact#ai-licensing">Contact our team</a></div>
       </div></section>`
     },
@@ -645,7 +647,7 @@ export function comPages(images) {
           </div>
         </div>
         <div id="other" style="margin-top:44px">
-          <h2>Valuation, citation licensing, or another question</h2>
+          <h2>Valuation, Citation licensing, or another question</h2>
           ${formSlot({
             form: "comContact",
             title: "Credtent.com Contact",

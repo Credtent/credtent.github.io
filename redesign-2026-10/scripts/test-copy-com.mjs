@@ -122,10 +122,90 @@ test("C12: no button offers a booking, and every AI-company call button opens th
 });
 
 test("both citation buttons open the AI-company form", () => {
-  const found = linkTo("/citation-licensing", "Talk about citation licensing");
+  const found = linkTo("/citation-licensing", "Talk about Citation licensing");
   assert.equal(found.length, 2);
   for (const link of found) assert.equal(link.href, "/contact#ai-licensing");
   assert.ok(mainOf("/contact").includes('id="ai-licensing"'));
+});
+
+// EB 2026-12-28: the sites name the three licensed rights Train, RAG and Citation, each with an explanation in the page
+// text on first use. The three sentences below wait for his approval; src/lib/copy.mjs (RIGHT_MEANS) holds them once.
+const MEANS = {
+  train: "Train means using a work to build or improve an AI model.",
+  rag: "RAG (retrieval-augmented generation) means an AI system looks a work up when it answers and uses it to form the answer.",
+  citation: "Citation means a work appears in an AI answer only with the source named, and with a short excerpt at most."
+};
+const ALL_THREE = `${MEANS.train} ${MEANS.rag} ${MEANS.citation}`;
+const TRAIN_SUMMARY = `A Train license from Credtent covers a defined set of works with documented origins, with scope, compensation, and access to new work agreed in the license. ${MEANS.train}`;
+const CITATION_SUMMARY = `${MEANS.citation} A Citation license sets excerpt limits, attribution, source links and compensation, including appearances without a click.`;
+const answer = (path, question) => graph(path).find((n) => n["@type"] === "FAQPage").mainEntity.find((q) => q.name === question)?.acceptedAnswer.text;
+const service = (path) => graph(path).find((n) => n["@type"] === "Service");
+
+test("rights names: each explanation appears once on the page that needs it, before the name is used in a card", () => {
+  for (const path of ["/", "/ai-companies"]) {
+    assert.equal(text(path).split(ALL_THREE).length - 1, 1, path);
+  }
+  assert.ok(text("/").indexOf(ALL_THREE) < text("/").indexOf("License work for Train, RAG and Citation."));
+  assert.ok(text("/ai-companies").indexOf(ALL_THREE) < text("/ai-companies").indexOf("Read how Train licensing works"));
+  for (const path of ["/ai-training", "/citation-licensing", "/content-owners", "/services"]) has(path, MEANS.train);
+  for (const path of ["/citation-licensing", "/content-owners", "/services"]) has(path, MEANS.citation);
+});
+
+test("rights names: home", () => {
+  has("/", "License work for Train, RAG and Citation.");
+  assert.match(mainOf("/"), /<h[2-4][^>]*>Train<\/h[2-4]>/);
+  has("/", "License a defined set of works with documented origins. The Train license sets scope, compensation, and access to new work from creatives and subject-matter experts.");
+  has("/", "A Citation license sets how much of your work an AI answer may show, how it credits and links to you, and how you are paid, including for appearances that earn no click.");
+  for (const gone of ["AI training rights", "GRR", "Generative Results Referencing"]) lacks("/", gone);
+});
+
+test("rights names: the Train page", () => {
+  assert.equal(pages.get("/ai-training").page.title, "Train licensing | Credtent");
+  assert.match(mainOf("/ai-training"), /<p class="crumbs">.*<span>Train licensing<\/span><\/p>/);
+  has("/ai-training", TRAIN_SUMMARY);
+  assert.equal(service("/ai-training").name, "Train licensing");
+  assert.equal(service("/ai-training").description, TRAIN_SUMMARY);
+  assert.equal(linkTo("/ai-training", "Discuss Train licensing").length, 1);
+  assert.equal(answer("/ai-training", "Does a Train license require payment forever?"), "A Train license does not automatically require recurring payments for every continued model use. Specific contracts define the scope, duration, compensation, and renewal arrangements.");
+});
+
+test("rights names: the Citation page", () => {
+  assert.equal(pages.get("/citation-licensing").page.title, "Citation licensing | Credtent");
+  has("/citation-licensing", CITATION_SUMMARY);
+  assert.equal(service("/citation-licensing").name, "Citation licensing");
+  assert.equal(service("/citation-licensing").description, CITATION_SUMMARY);
+  assert.equal(answer("/citation-licensing", "What is Citation?"), CITATION_SUMMARY);
+  assert.equal(answer("/citation-licensing", "Are source visits promised?"), "No. Source visits are not guaranteed. Compensation and excerpt limits depend on the agreement.");
+  assert.equal(answer("/citation-licensing", "Does a Citation license include Train?"), "No. Train is a separate right and is agreed explicitly. A source link alone does not establish permission.");
+  assert.equal(textOf(cardOf("/citation-licensing", "Train is a separate right")), `Train is a separate right ${MEANS.train} Agree it explicitly. A source link alone does not establish permission.`);
+  cardOf("/citation-licensing", "Excerpts and attribution");
+  for (const gone of ["GRR", "Generative Results Referencing", "Display and attribution", "display limits"]) lacks("/citation-licensing", gone);
+});
+
+test("rights names: AI companies, content owners, services and contact", () => {
+  cardOf("/ai-companies", "Train licensing");
+  assert.equal(linkTo("/ai-companies", "Read how Train licensing works").length, 1);
+  assert.equal(linkTo("/ai-companies", "Read how Citation licensing works").length, 1);
+  assert.equal(answer("/ai-companies", "Does a Citation license include Train?"), "No. Train and Citation are agreed separately. A source link on its own does not grant a Train license.");
+  assert.equal(textOf(cardOf("/content-owners", "Train licensing")), `Train licensing ${MEANS.train} Define the works, the rights, and access to new work. Explore Train licensing`);
+  assert.equal(textOf(cardOf("/content-owners", "Citation licensing")), `Citation licensing ${MEANS.citation} Set excerpt limits, attribution, and compensation. Explore Citation licensing`);
+  assert.equal(pages.get("/services").page.description, "Valuation, Train licensing, Citation licensing, and auditing.");
+  assert.equal(textOf(cardOf("/services", "Train licensing")), `Train licensing ${MEANS.train} License a defined set of works, with documented origins. Explore Train licensing`);
+  assert.equal(textOf(cardOf("/services", "Citation licensing")), `Citation licensing ${MEANS.citation} The license sets excerpt limits, credit, and payment. Explore Citation licensing`);
+  has("/contact", "Valuation, Citation licensing, or another question");
+});
+
+test("rights names: the same labels everywhere, in links and in the footer", () => {
+  for (const [path, { html }] of pages) {
+    for (const link of links(html)) assert.doesNotMatch(link.label, /training licensing|citation licensing|^AI training$|^Citations$/, `${path}: ${link.label}`);
+    const footer = html.match(/<footer class="site-footer">[\s\S]*<\/footer>/)[0];
+    assert.match(footer, /href="\/ai-training">Train licensing<\/a>/, path);
+    assert.match(footer, /href="\/citation-licensing">Citation licensing<\/a>/, path);
+  }
+  // Legal hold item 11: the frozen page keeps its bytes, so its footer keeps the old labels.
+  const frozen = renderPage({ ...site, id: "org", origin: "https://credtent.org" }, { path: "/parking/lws", title: "x", h1: "x", capsule: "x", designFrozen: true, main: "" });
+  assert.match(frozen, /href="https:\/\/credtent\.com\/ai-training">AI training<\/a>/);
+  assert.match(frozen, /href="https:\/\/credtent\.com\/citation-licensing">Citations<\/a>/);
 });
 
 test("the fictional source line is plain text", () => {
