@@ -117,12 +117,34 @@ test("badge request: the platform page and the badges page lead to it, and it st
   assert.match(unset["org/creative-consent/apply"], /<meta name="robots" content="noindex/);
 });
 
-// EB 2026-12-28: no AI training at all, no sharing for training whatever is paid, and the platform's own search,
-// recommendation and moderation models are allowed. A platform that trains on opt-in cannot have this label.
-test("labels: every page that describes Full Protection says no training at all, and none says it allows an opt-in", () => {
-  const full = "Full Protection The platform does not train AI on your work at all, and does not share it for AI training, whatever it is paid. The only exception is the platform's own search, recommendation and moderation models.";
-  for (const name of ["org/", "org/creative-consent", "org/creative-consent/apply", "org/badges/"]) assert.equal(text(mainOf(unset[name])).replace("Full Protection: ", "Full Protection ").split(full).length - 1, 1, name);
-  for (const [name, html] of Object.entries(unset)) assert.ok(!/training happens only if you opt in/.test(text(html)), name);
+// EB 2026-12-28, on decision cards. Full: his sentence word for word, moderation included. Optional: the platform trains,
+// and the creative has a real choice, by opt-in or by a clear, free, simple opt-out that works. None: unchanged.
+const LABELS = {
+  "Full Protection": "The platform does not train AI on your work at all, and does not share it for AI training, whatever it is paid. The only exception is the platform's own search, recommendation and moderation models.",
+  "Optional Protection": "The platform trains AI on its members' work, but you have a real choice: it trains on yours only if you opt in, or it gives you a clear, free, simple opt-out that works.",
+  "No Protection": "The platform's policy gives you no effective way to prevent AI training."
+};
+test("labels: every page that describes the three labels uses the same three sentences, and no older one is left", () => {
+  for (const name of ["org/", "org/creative-consent", "org/creative-consent/apply", "org/badges/"]) {
+    const words = text(mainOf(unset[name])).replace(/ Protection: /g, " Protection ");
+    for (const [label, sentence] of Object.entries(LABELS)) assert.equal(words.split(`${label} ${sentence}`).length - 1, 1, `${name}: ${label}`);
+  }
+  for (const [name, html] of Object.entries(unset)) assert.ok(!/training happens only if you opt in|the opt-out is effective|consent comes first/.test(text(html) + html), name);
+});
+
+test("labels: the Creative Consent heading and search description fit the Full Protection rule", () => {
+  const html = unset["org/creative-consent"];
+  assert.equal(text(html.match(/<h1>[\s\S]*?<\/h1>/)[0]), "Full Protection means no AI training on your work.");
+  assert.ok(html.includes('<meta name="description" content="Full Protection means no AI training on your work. See how Credtent describes Full, Optional, and No Protection.">'));
+});
+
+test("badge request: the answers tell the three labels apart", () => {
+  const words = text(applyPage(unset));
+  // Full Protection turns on sharing for training, so sharing for RAG or Citation must not be mixed into the answer.
+  assert.ok(words.includes("Do you pass it to other companies to Train AI, whether or not you are paid?"));
+  assert.ok(!words.includes("for AI use?"));
+  // Optional Protection by opt-out turns on whether the opt-out is clear, simple, free and working.
+  assert.ok(words.includes("What choice does a creative have, how do they find and use it, what does it cost them, and what changes once they use it?"));
 });
 
 test("badge request: a platform's own search, recommendation and moderation models are answered apart from other Train use", () => {
@@ -172,7 +194,8 @@ test("badge request: both states say a person decides and that applying does not
     const words = text(applyPage(pages));
     assert.ok(words.includes("Applying does not earn a badge."));
     assert.ok(words.includes("A person at Credtent reads the terms and decides."));
-    assert.ok(!/\bfree\b|\bfee\b|US\$|business days?|\bweeks?\b|within \d/i.test(words), "a fee or a time is named");
+    // "free" in the Optional Protection sentence is about a platform's opt-out, not about what applying costs.
+    assert.ok(!/\bfree\b|\bfee\b|US\$|business days?|\bweeks?\b|within \d/i.test(words.replace(LABELS["Optional Protection"], "")), "a fee or a time is named");
     assert.ok(!/YouTube|Facebook|Instagram|LinkedIn|Medium|Substack|Bluesky|Reddit|TikTok|Vimeo|Ghost|SoundCloud|Bandcamp|\bCara\b|AutoCrit|BackerKit|DeviantArt|beehiiv|Patreon|Draft2Digital/i.test(words), "a platform is named");
   }
 });
