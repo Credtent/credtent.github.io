@@ -4,6 +4,11 @@ import assert from "node:assert/strict";
 import { BANNED, scanText, staysNoindex } from "./check-launch.mjs";
 import { termsGuard } from "../src/lib/terms.mjs";
 import { findNames } from "./private-names.mjs";
+// These run with this file, which package.json already names. The org wording tests read the built pages in sites/.
+import "./test-frame.mjs";
+import "./test-copy-com.mjs";
+import "./test-copy-org.mjs";
+import "./test-forms.mjs";
 
 const hits = (html, id) => BANNED.find((b) => b.id === id).re.test(scanText(html));
 // Guild fixtures are assembled from pieces so this file, which the S3 sync publishes, carries no Guild text (LD-077).
@@ -286,8 +291,36 @@ test("the privacy launch-date placeholder is caught on a privacy page and nowher
   assert.ok(privacyDateProblem("<p>Last Updated: LAUNCH-DATE-PENDING</p>"));
   assert.equal(privacyDateProblem("<p>Last Updated: December 7, 2026</p>"), false);
 });
-test("org/standards stays noindex in production until Vonnegut B9 to B12 clear", () => {
+test("org/standards stays noindex in production until EB approves its text", () => {
   assert.ok(staysNoindex("standards/index.html"));
+});
+test("the content provenance specification may be named on the standards page and its source, nowhere else", async () => {
+  const { specNameAllowed } = await import("./spec-name.mjs");
+  for (const ok of ["src/lib/standards.mjs", "sites/org/standards/index.html", "org/standards/index.html"]) assert.ok(specNameAllowed(ok), ok);
+  for (const no of ["src/lib/org.mjs", "sites/com/standards/index.html", "org/index.html", "org/standards/other/index.html", "com/about/index.html"]) assert.ok(!specNameAllowed(no), no);
+});
+test("no page may say Credtent belongs to, or is approved by, the coalition behind that specification", async () => {
+  const { ruleHit } = await import("./check-launch.mjs");
+  const rule = BANNED.find((b) => b.id === "spec-membership-claim");
+  for (const bad of ["<p>Credtent is a C2PA member.</p>", "<p>We joined the Coalition for Content Provenance and Authenticity in 2025.</p>", "<p>Our badges are C2PA certified.</p>",
+    "<p>Credtent sits on the C2PA steering committee.</p>", "<p>Credtent is part of the Coalition for Content Provenance and Authenticity.</p>",
+    "<p>Our badges carry the C2PA seal.</p>", "<p>Our badges have C2PA approval.</p>", "<p>Credtent is recognized by C2PA.</p>",
+    "<p>Credtent is a founding supporter of C2PA.</p>", "<p>Credtent is a contributor to C2PA.</p>"]) assert.ok(ruleHit(rule, scanText(bad)), bad);
+  for (const good of ["<p>We reference C2PA openly and recommend creatives support tools that work with it.</p>", "<td>Truepic</td><td>Authenticates photos. A member of the C2PA steering committee.</td>"]) assert.ok(!ruleHit(rule, scanText(good)), good);
+});
+test("launch waits on the auditor, tested price levels and a working public record page (EB 2026-11-01 and 2026-12-28)", async () => {
+  const { preconditionProblems } = await import("./check-launch.mjs");
+  const now = new Date("2027-02-10T12:00:00Z");
+  const all = { AUDITOR_RESUMED: "2027-02-01", PRICE_LEVELS_TESTED: "2027-02-01", PUBLIC_RECORD_PAGE_LIVE: "2027-02-01" };
+  assert.deepEqual(preconditionProblems({}, now).map((p) => p.split(" ")[1]), Object.keys(all));
+  assert.deepEqual(preconditionProblems(all, now), []);
+  for (const key of Object.keys(all)) {
+    for (const value of [undefined, "yes", "2026-10-01", "2027-02-11"]) {
+      const problems = preconditionProblems({ ...all, [key]: value }, now);
+      assert.equal(problems.length, 1, `${key}=${value}`);
+      assert.ok(problems[0].startsWith(`precondition ${key} not confirmed`), problems[0]);
+    }
+  }
 });
 test("the built privacy pages carry PRIVACY_LAST_UPDATED (or its placeholder) from src/lib/privacy.mjs", async () => {
   // The production build differs from preview only in robots and headers (src/build.mjs PRODUCTION); the privacy
@@ -310,6 +343,10 @@ test("the built /parking/lws page stays byte-identical while legal hold item 11 
   const path = await import("node:path");
   const crypto = await import("node:crypto");
   const file = path.join(path.resolve(import.meta.dirname, ".."), "sites/org/parking/lws/index.html");
-  // git blob b1ae85fc; change this pin only after Cherryh's written clearance of item 11.
-  assert.equal(crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex"), "c10e7a097f16ab796066c5b3640ecca3f0c40322193248c58d98ebfd5f0dfb36");
+  // git blob b1ae85fc; change these pins only after Cherryh's written clearance of item 11. A production build of the same
+  // page (cookie controls in, preview bar out) has its own pin, taken from the source as it stood at d6b8bcc.
+  const preview = /^Disallow: \/$/m.test(fs.readFileSync(path.join(path.resolve(import.meta.dirname, ".."), "sites/org/robots.txt"), "utf8"));
+  assert.equal(crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex"), preview
+    ? "c10e7a097f16ab796066c5b3640ecca3f0c40322193248c58d98ebfd5f0dfb36"
+    : "6f24282e1ba9cd11325ac4c0b63b4697e93109d1dca4c3eb1427685fc1b49607");
 });

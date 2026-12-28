@@ -7,7 +7,7 @@ Licenses include the rights the contracting holders warranted, a named manifest,
 - [Home](https://credtent.com/): Credtent is a neutral marketplace that helps content owners and AI companies agree permitted AI uses, value content, and license it for training and for use in AI answers.
 - [AI companies](https://credtent.com/ai-companies): License named works for AI training and AI citation rights under one standard contract, with a named manifest and a disclosure pack. The statutes still bind the developer.
 - [Content owners](https://credtent.com/content-owners): Choose what to license, agree terms, and get paid. Valuation can stand on its own.
-- [AI training](https://credtent.com/ai-training): License content from creatives and subject-matter experts, with a named list of works and separate training and display rights.
+- [Train licensing](https://credtent.com/ai-training): License content from creatives and subject-matter experts, with a named list of works and separate training and display rights.
 - [Citation licensing](https://credtent.com/citation-licensing): Set excerpt limits, support visits to the source, and agree compensation for licensed appearances in AI answers.
 - [Valuation](https://credtent.com/valuation): Understand your content's value for AI licensing. An estimate supports a conversation. It is not a guaranteed price.
 - [Company map](https://credtent.com/guides/ai-training-data-licensing-companies/): A neutral map of public licensing programs, marketplaces, and registries. It is not a list of Credtent customers.
@@ -15,7 +15,7 @@ Licenses include the rights the contracting holders warranted, a named manifest,
 ## Company
 - [About](https://credtent.com/about): Credtent, Inc. is a Delaware Public Benefit Corporation and a Certified B Corp, founded by E.R. Burgess and Dr. Galen Buckwalter.
 - [FAQ](https://credtent.com/faq): Answers for AI companies and content owners on licensing scope, documentation, and valuation limits.
-- [Pricing](https://credtent.com/pricing): Licensing is open to anyone at Credtent's 15% on deals it makes, with a paid licensing plan for everyone planned for 2027 once AI-company deals close; auditing (Opt-Out Premium) is US$49 a year for an individual or from US$299 a year for an organization. The Collaborithmic Age lists its published book prices.
+- [Pricing](https://credtent.com/pricing): Licensing is open to anyone at Credtent's 15% on deals it makes, with a paid licensing plan for everyone planned for 2027; auditing (Opt-Out Premium) is US$49 a year for an individual or from US$299 a year for an organization.
 - [Contact](https://credtent.com/contact): AI companies can use the licensing form. Content owners start an inquiry in the app. Other questions open an email.
 
-Opt-out and Creative Consent: see https://credtent.org/llms.txt
+Opt-out: see https://credtent.org/llms.txt

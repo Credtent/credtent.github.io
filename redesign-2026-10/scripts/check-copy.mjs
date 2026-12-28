@@ -3,6 +3,8 @@ import path from "node:path";
 import { loadPrivateNames, findNames, nameLines, decodeAll, redactLine, binaryText, MISSING_MESSAGE } from "./private-names.mjs";
 import { isBinary, readText, EM_DASH } from "./text-files.mjs";
 import { audienceWordOutsideCharter } from "./charter-quote.mjs";
+import { specNameAllowed } from "./spec-name.mjs";
+import { plainText } from "../src/lib/frame.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const roots = [path.join(root, "src"), path.join(root, "sites")];
@@ -90,6 +92,8 @@ for (const [file, original] of texts) {
     else text = text.replace(VERBATIM, (block) => block.replace(/[^\n]/g, ""));
   }
   VERBATIM.lastIndex = 0;
+  // The spans that keep "opt-out" on one line must not split a phrase the rules look for.
+  if (/\.html?$/i.test(file)) text = plainText(text);
   const lines = text.split(/\n/);
   lines.forEach((line, index) => {
     const decoded = decodeAll(line);
@@ -97,6 +101,8 @@ for (const [file, original] of texts) {
       if (!pattern.re.test(line) && !pattern.re.test(decoded)) continue;
       // The only allowance is the exact charter phrase (charter-quote.mjs).
       if (pattern.name === "audience-word" && !audienceWordOutsideCharter(line)) continue;
+      // The standards page names the specification it describes (spec-name.mjs).
+      if (pattern.name === "locked-spec" && specNameAllowed(path.relative(root, file).split(path.sep).join("/"))) continue;
       // File, line and rule only: page text is never printed, so no name can reach a log.
       failures.push(`${path.relative(root, file)}:${index + 1} [${pattern.name}]`);
     }

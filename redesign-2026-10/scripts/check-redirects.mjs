@@ -1,9 +1,11 @@
 import { spawnSync } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { loadPrivateNames, redactLine } from "./private-names.mjs";
-import { TALLY_FORM_IDS } from "../src/lib/render.mjs";
+import { formId } from "../src/lib/forms.mjs";
 import { audienceWordOutsideCharter } from "./charter-quote.mjs";
+import { UNFAIR_USE } from "../src/lib/search-data.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const sites = {
@@ -32,6 +34,7 @@ function staysNoindex(rel) {
   if (rel === "404.html" || rel.startsWith("parking/")) return true;
   // The upcoming terms (EB 2026-11-01) and /lws (legal hold item 11) stay out of search in production too.
   if (rel.startsWith("terms-of-service/upcoming/") || rel === "lws/index.html") return true;
+  if (rel === "standards/index.html" || rel === "creative-origin/index.html") return true;
   if (HIDDEN_RESOURCES.some((item) => rel === `${item.slice(1)}/index.html`)) return true;
   if (ORG_WITHHELD.some((item) => rel === `${item.slice(1)}/index.html`)) return true;
   return false;
@@ -238,10 +241,16 @@ for (const [origin, dir] of Object.entries(sites)) {
       }
     }
     // 19: /lws is noindex until Cherryh clears the member page (2026-11-01 review finding), and /standards until
-    // Vonnegut B9 to B12 are resolved (Niven 2026-11-10, drop-in 4).
+    // EB approves its finished text (EB 2026-12-28).
     // 18 since 2026-12-21: the Guild page was removed from the new sites (LD-077), which removed one URL.
-    if (locs.length !== 18 || locs.some((loc) => loc.endsWith("/lws") || loc.endsWith("/standards"))) {
-      fail(`${origin} sitemap has ${locs.length} URLs, expected 18 after dropping parked, coming-soon, Creative Consent draft, /lws and /standards pages`);
+    // 2026-12-23: /creative-origin is out of search, and the Unfair Use page names its Substack original as canonical,
+    // so new builds list 16. sites/ committed before that still lists both, which is accepted until it is rebuilt.
+    const leaving = ["/creative-origin", UNFAIR_USE.path].filter((p) => locs.includes(`${origin}${p}`));
+    const unfair = fs.readFileSync(path.join(dir, `${UNFAIR_USE.path}/index.html`), "utf8");
+    if (unfair.includes(`rel="canonical" href="${UNFAIR_USE.original}"`) && leaving.length) fail(`${origin} sitemap lists ${leaving.join(" and ")}, which are out of search`);
+    const expectedLocs = 16 + leaving.length;
+    if (locs.length !== expectedLocs || locs.some((loc) => loc.endsWith("/lws") || loc.endsWith("/standards"))) {
+      fail(`${origin} sitemap has ${locs.length} URLs, expected ${expectedLocs} after dropping parked, coming-soon, Creative Consent draft, /lws and /standards pages`);
     }
   }
   for (const loc of locs) {
@@ -279,7 +288,7 @@ for (const [origin, dir] of Object.entries(sites)) {
     if (is404) {
       if (canonical) fail(`${path.relative(root, file)} should not have a canonical`);
     } else if (!canonical) fail(`${path.relative(root, file)} missing canonical`);
-    else if (!canonical[1].startsWith(origin)) fail(`${path.relative(root, file)} canonical ${canonical[1]}`);
+    else if (!canonical[1].startsWith(`${origin}/`) && !(origin.endsWith(".org") && `/${rel}` === `${UNFAIR_USE.path}/index.html` && canonical[1] === UNFAIR_USE.original)) fail(`${path.relative(root, file)} canonical ${canonical[1]}`);
     // D10: investor CTAs use the native inquiry form, not Tally.
     const investor = 'href="https://app.credtent.org/inquiries/investor"';
     if (!html.includes(investor)) fail(`${path.relative(root, file)} is missing the investor link`);
@@ -378,7 +387,9 @@ if (!contact.includes('href="https://app.credtent.org/inquiries/content-partner"
 if (!/<dt>Email<\/dt>\s*<dd><a href="mailto:hello@credtent.org">hello@credtent.org<\/a><\/dd>/.test(contact)) {
   fail("com contact is missing the labeled Email row for hello@");
 }
-if (!contact.includes('action="mailto:hello@credtent.org"')) fail("com contact is missing the remaining mailto form");
+if ((contact.match(/action="mailto:hello@credtent.org"/g) || []).length !== expectSlot(contact, "com contact", formId("comContact"))) {
+  fail("com contact form does not match its Tally slot");
+}
 const owners = fs.readFileSync(path.join(sites["https://credtent.com"], "content-owners/index.html"), "utf8");
 if (!owners.includes('href="https://app.credtent.org/inquiries/content-partner"')) fail("content owners CTA does not open the app inquiry page");
 if (owners.includes("#content-partners") || owners.includes("VL10Ga")) fail("content owners CTA still points at the Tally section");
@@ -387,12 +398,12 @@ const consent = fs.readFileSync(path.join(sites["https://credtent.org"], "creati
 if (/TODO\(Eric\): No Tally/.test(orgContact) || /TODO\(Eric\): No Tally/.test(consent)) {
   fail("mailto pages still have a Tally TODO");
 }
-const orgMailto = expectSlot(orgContact, "org contact", TALLY_FORM_IDS.orgContact);
+const orgMailto = expectSlot(orgContact, "org contact", formId("orgContact"));
 if ((orgContact.match(/action="mailto:hello@credtent.org"/g) || []).length !== orgMailto) {
   fail("org contact form does not match its Tally slot");
 }
-const consentMailto = expectSlot(consent, "creative consent clarification", TALLY_FORM_IDS.consentClarification)
-  + expectSlot(consent, "creative consent updates", TALLY_FORM_IDS.consentUpdates);
+const consentMailto = expectSlot(consent, "creative consent clarification", formId("consentClarification"))
+  + expectSlot(consent, "creative consent updates", formId("consentUpdates"));
 if ((consent.match(/action="mailto:hello@credtent.org"/g) || []).length !== consentMailto) {
   fail("creative consent forms do not match their Tally slots");
 }
@@ -477,22 +488,24 @@ function assertProduction(outDir) {
   if (!/name="robots" content="noindex, nofollow"/.test(stub)) fail("production coming-soon page is missing noindex");
   if (!stub.includes("Coming soon.")) fail("coming-soon page is missing the Coming soon line");
   if (/TODO\(Eric\)/.test(stub)) fail("coming-soon page still shows a TODO");
-  for (const rel of ["standards/index.html", "creative-consent/index.html", "creative-consent/platforms/index.html", "creative-consent/guide/index.html"]) {
+  for (const rel of ["standards/index.html", "creative-origin/index.html", "creative-consent/index.html", "creative-consent/platforms/index.html", "creative-consent/guide/index.html"]) {
     const withheld = fs.readFileSync(path.join(outDir, "org", rel), "utf8");
     if (!/name="robots" content="noindex, nofollow"/.test(withheld)) fail(`production ${rel} is missing noindex`);
     if (withheld.includes("preview-bar")) fail(`production ${rel} still shows the preview bar`);
   }
   const orgConfig = JSON.parse(fs.readFileSync(path.join(outDir, "org/vercel.json"), "utf8"));
-  for (const source of ["/parking/(.*)", "/standards", "/resources/how-to-read-platform-terms", "/creative-consent", "/creative-consent/platforms", "/creative-consent/guide"]) {
+  for (const source of ["/parking/(.*)", "/standards", "/creative-origin", "/resources/how-to-read-platform-terms", "/creative-consent", "/creative-consent/platforms", "/creative-consent/guide"]) {
     const rule = (orgConfig.headers || []).find((item) => item.source === source);
     if (!rule || !/noindex/.test(JSON.stringify(rule))) fail(`production org vercel.json missing noindex for ${source}`);
   }
 }
 
-const prodOut = "/tmp/credtent-prod-robots";
+// One folder per checkout, so two checkouts running this at once cannot read each other's build. Photos are copied from
+// sites/ because only pages and settings are checked here.
+const prodOut = `/tmp/credtent-prod-robots-${crypto.createHash("sha256").update(root).digest("hex").slice(0, 8)}`;
 const produced = spawnSync("node", ["src/build.mjs"], {
   cwd: root,
-  env: { ...process.env, SITE_ENV: "production", SITE_OUT: prodOut },
+  env: { ...process.env, SITE_ENV: "production", SITE_OUT: prodOut, SITE_MEDIA_FROM: path.join(root, "sites") },
   encoding: "utf8"
 });
 if (produced.status !== 0) {
