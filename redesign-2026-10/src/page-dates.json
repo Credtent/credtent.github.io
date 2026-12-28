@@ -1,22 +1,22 @@
 {
   "com/": {
-    "words": "696a21cbdbb49c4a",
+    "words": "2a2d7d9b94f955c3",
     "date": "2026-12-28"
   },
   "com/content-owners": {
-    "words": "8840614c9f8912cc",
+    "words": "f33a21976403ec8c",
     "date": "2026-12-28"
   },
   "com/ai-companies": {
-    "words": "b471536356d68647",
+    "words": "02165df9d65c88c3",
     "date": "2026-12-28"
   },
   "com/services": {
-    "words": "a2b791373a20f8a1",
+    "words": "83e63199ac6f89c5",
     "date": "2026-12-28"
   },
   "com/citation-licensing": {
-    "words": "17f2b9da32aa7141",
+    "words": "591af2c678d6c076",
     "date": "2026-12-28"
   },
   "com/valuation": {
@@ -36,7 +36,7 @@
     "date": "2026-12-28"
   },
   "com/pricing": {
-    "words": "2cfd50e85424f104",
+    "words": "a27526efab27e9eb",
     "date": "2026-12-28"
   },
   "com/faq": {
@@ -72,12 +72,12 @@
     "date": "2026-11-10"
   },
   "org/": {
-    "words": "b0c19721ba17e2a4",
+    "words": "5b9a0cfc7981f9bf",
     "date": "2026-12-28"
   },
   "org/creative-consent": {
-    "words": "f6da382a9a4c7b6c",
-    "date": "2026-12-24"
+    "words": "4260716fb5cf6823",
+    "date": "2026-12-28"
   },
   "org/creative-consent/platforms": {
     "words": "ff83eef5d7353286",
@@ -120,8 +120,8 @@
     "date": "2026-12-24"
   },
   "org/badges/": {
-    "words": "5d477ed039fdbfad",
-    "date": "2026-11-10"
+    "words": "1e3d9895b646f751",
+    "date": "2026-12-28"
   },
   "org/badge-builder": {
     "words": "33f8083f7d395350",
@@ -144,8 +144,8 @@
     "date": "2026-11-10"
   },
   "org/creative-origin": {
-    "words": "f88c740aaaafb47a",
-    "date": "2026-12-24"
+    "words": "be36b82c166d8955",
+    "date": "2026-12-28"
   },
   "org/contact": {
     "words": "6c8d68db97d89ef8",

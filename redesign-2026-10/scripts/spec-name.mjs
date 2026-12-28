@@ -7,7 +7,7 @@ export const specNameAllowed = (rel) => ALLOWED.has(rel);
 
 const SPEC = new RegExp("\\b" + "c" + "2pa" + "\\b|Coalition for Content Provenance", "i");
 const US = /\b(Credtent|we|our)\b/i;
-const TIE = /\b(member(ship)?s?|join(s|ed)?|belongs?|partner(s|ed|ship)?|approved|endorsed|certified|accredited|compliant)\b/i;
+const TIE = /\b(member(ship)?s?|join(s|ed)?|belongs?|partner(s|ed|ship)?|approv(ed|al)|endorsed|certified|accredited|compliant|steering committee|part of|founding|contributors?|recogni[sz]ed|seals?)\b/i;
 
 /** True when one sentence ties Credtent to the coalition as a member, partner or approved party. */
 export const claimsSpecMembership = (text) => text.split(/(?<=[.?])\s+/).some((s) => SPEC.test(s) && US.test(s) && TIE.test(s));

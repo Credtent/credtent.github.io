@@ -1,11 +1,11 @@
 export const LICENSE_SENTENCE = "Licenses include the rights the contracting holders warranted, a named manifest, and a disclosure pack your counsel can use for EU AI Act Art. 53 and CA AB 2013 filings. Those statutes still bind the developer. Indemnity, if any, is only as written in the signed license.";
 
 // The three licensed rights are named Train, RAG and Citation (EB 2026-12-28), each explained in the page text on first
-// use. These three sentences wait for his approval; change them here and every page follows.
+// use. He approved these three sentences that day; a change needs his word. Every page takes them from here.
 export const RIGHT_MEANS = {
   train: "Train means using a work to build or improve an AI model.",
   rag: "RAG (retrieval-augmented generation) means an AI system looks a work up when it answers and uses it to form the answer.",
-  citation: "Citation means a work appears in an AI answer only with the source named, and with a short excerpt at most."
+  citation: "Citation means answer-level use, with the source cited."
 };
 export const RIGHTS_EXPLAINED = `${RIGHT_MEANS.train} ${RIGHT_MEANS.rag} ${RIGHT_MEANS.citation}`;
 
