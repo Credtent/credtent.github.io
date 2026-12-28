@@ -191,12 +191,12 @@ test("pricing: every plan card ends in the same kind of button, with its label a
     [["Talk with us", "https://app.credtent.org/inquiries/content-partner", true]],
     [["Contact us", "https://app.credtent.org/inquiries/content-partner", true]],
     [["Get started", "https://credtent.org/opt-out", true]],
-    [["Read about Opt-Out Premium", "https://credtent.org/premium", true]],
-    [["Read about Opt-Out Premium", "https://credtent.org/premium", true]],
+    [["Ask to join the beta", "https://credtent.org/contact?request=opt-out-premium-beta", true], ["Read about Opt-Out Premium", "https://credtent.org/premium", true]],
+    [["Ask to join the beta", "https://credtent.org/contact?request=opt-out-premium-beta", true], ["Read about Opt-Out Premium", "https://credtent.org/premium", true]],
     [["Get started", "https://app.credtent.org/", true]],
     [["Get started", "https://app.credtent.org/", true]]
   ]);
-  for (const card of cards) assert.match(card.replace(/<\/?span\b[^>]*>/g, ""), /<div class="btn-row"><a class="btn[^>]*>[^<]*<\/a><\/div><\/article>$/);
+  for (const card of cards) assert.match(card.replace(/<\/?span\b[^>]*>/g, ""), /<div class="btn-row">(?:<a class="btn[^>]*>[^<]*<\/a>)+<\/div><\/article>$/);
 });
 
 test("the book shows its editions and one link to its own site, and no price (EB 2026-12-24)", () => {

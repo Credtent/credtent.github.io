@@ -8,7 +8,7 @@ import { SERVICE_PROVIDERS, privacyDate } from "./privacy.mjs";
 
 const PRIVACY_PROVIDERS_LIVE = "We use trusted third-party service providers to operate our platform, including Google Analytics for usage analytics. These providers access your information only to perform services on our behalf.";
 
-// Privacy policy launch edits (Cherryh 2026-11-10, section 7). Keyed by site, since only .com has a live Tally form.
+// Privacy policy launch edits (Cherryh 2026-11-10, section 7). Keyed by site, since each names its own forms.
 function privacyEdits(siteId) {
   return [
     ["Last Updated: April 9, 2025", `Last Updated: ${privacyDate()}`],

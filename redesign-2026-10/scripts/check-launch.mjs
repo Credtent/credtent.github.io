@@ -11,6 +11,8 @@ import { isBinary, readText, sha256, EM_DASH } from "./text-files.mjs";
 import { audienceWordOutsideCharter } from "./charter-quote.mjs";
 import { PRIVACY_DATE_PLACEHOLDER } from "../src/lib/privacy.mjs";
 import { UNFAIR_USE } from "../src/lib/search-data.mjs";
+import { FORMS, formId } from "../src/lib/forms.mjs";
+import { FORM_ADDRESSES } from "../src/form-addresses.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = path.resolve(ROOT, "..");
@@ -112,6 +114,16 @@ export function staysNoindex(rel) {
     /^resources\/(what-an-opt-out-can-do|how-to-read-platform-terms|use-ai-without-giving-up-judgment)\/index\.html$/.test(rel) ||
     /^creative-consent(\/(platforms|guide))?\/index\.html$/.test(rel);
 }
+// The four message forms must be real before the sites go live (EB 2026-12-28): one line per form that is not.
+export function formAddressProblems(addresses = FORM_ADDRESSES) {
+  return Object.keys(FORMS).flatMap((name) => {
+    try {
+      return formId(name, addresses) ? [] : [`src/form-addresses.mjs: ${name} still has ${FORMS[name].placeholder}; put the form's Tally address there and rebuild`];
+    } catch (error) { return [error.message]; }
+  });
+}
+// Forms on a built page that only open the visitor's email app. Read from the page, so an old build is caught too.
+export const emailForms = (html) => (html.match(/<form\b[^>]*\saction=["']?mailto:/gi) || []).length;
 // Hard launch preconditions that no file can prove. Each needs an explicit, dated confirmation in the environment.
 export const PRECONDITIONS = [
   {
@@ -525,6 +537,7 @@ export function run() {
         (MODE === "production" && !p.held ? fails : warns).push(`${site.id}/${rel}: ${p.id}: ${p.detail}${p.held ? " (known, left as it is)" : ""}`);
       }
       if (!rel.endsWith(".html")) continue;
+      if (MODE === "production" && emailForms(raw)) fails.push(`${site.id}/${rel}: ${emailForms(raw)} form(s) only open an email app; set the addresses in src/form-addresses.mjs and rebuild`);
       const noindex = /<meta name="robots" content="noindex/i.test(raw);
       if (MODE === "preview" && !noindex) fails.push(`${site.id}/${rel}: preview page is missing its noindex meta`);
       if (MODE === "production" && noindex !== staysNoindex(rel)) fails.push(`${site.id}/${rel}: production noindex is ${noindex ? "on" : "off"}, expected ${staysNoindex(rel) ? "on" : "off"}`);
@@ -574,6 +587,7 @@ export function run() {
     const ok = !Number.isNaN(t) && t <= Date.now() && (!pre.after || t > Date.parse(`${pre.after}T00:00:00Z`));
     if (!ok) (MODE === "production" ? fails : warns).push(`precondition ${pre.env} not confirmed (a YYYY-MM-DD date after ${pre.after || "the pause"} and not in the future): ${pre.why}`);
   }
+  for (const problem of formAddressProblems()) (MODE === "production" ? fails : warns).push(problem);
   for (const problem of auditCoverageProblems()) (MODE === "production" ? fails : warns).push(`precondition audit coverage: ${problem}`);
   return { fails, reviews, warns };
 }

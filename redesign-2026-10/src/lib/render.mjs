@@ -1,6 +1,7 @@
 import { ADDRESS_HTML, ADDRESS_LINE } from "./copy.mjs";
 import { frameBody } from "./frame.mjs";
 import { stayOnSite } from "./site-links.mjs";
+import { FORMS, formId } from "./forms.mjs";
 
 export function esc(value) {
   return String(value)
@@ -382,7 +383,7 @@ export function renderPage(site, page) {
   const frozen = Boolean(page.designFrozen);
   // A trail of one step only repeats the page's own name, so it shows on deeper pages. Its search data stays on all.
   const crumbBlock = crumbs && (frozen || page.crumbs.length > 1) ? `<p class="crumbs">${crumbs}</p>` : "";
-  const eyebrow = page.eyebrow ? `<p class="eyebrow">${esc(page.eyebrow)}</p>` : "";
+  const eyebrow = page.eyebrow ? `<p class="eyebrow">${esc(page.eyebrow)}${page.eyebrowTag ? ` ${page.eyebrowTag}` : ""}</p>` : "";
   const h1 = `<h1>${page.h1}</h1>`;
   const capsule = page.capsule && !page.capsuleOutsideHero ? `<p class="capsule">${esc(page.capsule)}</p>` : "";
   // Copy rewrite 2026-11-10 (Vonnegut rule 13): a legal sentence that qualifies the answer line sits in a note directly under it.
@@ -511,22 +512,10 @@ export function diagramHtml() {
 
 const SALES_EMAIL = "hello@credtent.org";
 
-// Eric: put a real Tally id in one of these strings to replace that page's mailto form.
-// Leave "" and the mailto:hello@credtent.org form stays. An empty value never renders an embed.
-// orgContact: Credtent.org Contact, on sites/org/contact.
-// consentClarification: Creative Consent platform clarification, on sites/org/creative-consent.
-// consentUpdates: Creative Consent updates, on sites/org/creative-consent.
-export const TALLY_FORM_IDS = {
-  orgContact: "",
-  consentClarification: "",
-  consentUpdates: ""
-};
-
 // Ids this generator may embed. 2ExeBp is the investor form link, not an embed.
 // VL10Ga is a real Content Partner Inquiry, and content-partner CTAs go to the app instead.
-const KNOWN_TALLY_IDS = new Set(
-  ["BzbXK7", "2ExeBp", ...Object.values(TALLY_FORM_IDS)].filter((id) => /^[A-Za-z0-9]+$/.test(id))
-);
+// The four message forms come from src/form-addresses.mjs.
+const KNOWN_TALLY_IDS = new Set(["BzbXK7", "2ExeBp", ...Object.keys(FORMS).map((name) => formId(name)).filter(Boolean)]);
 
 // Embed document height at a 640px column, measured 2026-10-26 with hideTitle=1.
 // BzbXK7 body scrollHeight was 747. A new id uses that reservation until its own height is added here.
@@ -547,7 +536,7 @@ const TALLY_LOADER = `<script>var d=document,w="https://tally.so/widgets/embed.j
 
 export function tallyEmbed({ id, title, minHeight }) {
   if (!KNOWN_TALLY_IDS.has(id)) {
-    throw new Error(`Refusing Tally id ${id}. Add a real id to TALLY_FORM_IDS or leave that slot empty.`);
+    throw new Error(`Refusing Tally id ${id}. Its address belongs in src/form-addresses.mjs.`);
   }
   const height = reservedTallyHeight(id, minHeight);
   const embed = `https://tally.so/embed/${id}?hideTitle=1&transparentBackground=1&dynamicHeight=1`;
@@ -560,23 +549,33 @@ export function tallyEmbed({ id, title, minHeight }) {
         </div>`;
 }
 
-export function formSlot({ id, title, minHeight, ...inquiry }) {
-  if (!id) return inquiryForm(inquiry);
-  return tallyEmbed({ id, title, minHeight });
+// One of the four message forms: the embedded form once src/form-addresses.mjs has its address, the email button until
+// then. `note` shows in both; `emailNote` is about the visitor's email app, so it goes when the real form comes.
+export function formSlot({ form, title, minHeight, note, emailNote, ...inquiry }) {
+  const id = formId(form);
+  if (!id) return inquiryForm({ ...inquiry, note: [note, emailNote].filter(Boolean).join(" ") });
+  return tallyEmbed({ id, title, minHeight }) + (note ? `\n        <p class="small">${note}</p>` : "");
 }
 
-export function inquiryForm({ subject, fields, submitLabel, note, style, todo }) {
+// `requests` maps a ?request= value in the page's address to the words that go in the email's subject and message.
+// Only the values listed there do anything, so an address cannot put words of its own into the form.
+export function inquiryForm({ subject, fields, submitLabel, note, style, requests }) {
   const mailto = `mailto:${SALES_EMAIL}`;
+  const requestsAttr = requests ? ` data-requests="${esc(JSON.stringify(requests))}"` : "";
+  const requestScript = requests ? `
+            var asked = JSON.parse(form.getAttribute("data-requests"))[new URLSearchParams(window.location.search).get("request")];
+            var box = form.querySelector("[name=message]");
+            if (typeof asked !== "string") asked = "";
+            if (asked && box && !box.value) box.value = asked;` : "";
   const styleAttr = style ? ` style="${style}"` : "";
   const noteHtml = note ? `\n          <p class="small">${note}</p>` : "";
-  const todoHtml = todo ? `<!-- TODO(Eric): ${todo} -->\n        ` : "";
-  return `${todoHtml}<form class="form" action="${mailto}" method="post" enctype="text/plain" data-subject="${esc(subject)}"${styleAttr}>
+  return `<form class="form" action="${mailto}" method="post" enctype="text/plain" data-subject="${esc(subject)}"${requestsAttr}${styleAttr}>
           ${fields}
           <button class="btn" type="submit">${submitLabel}</button>${noteHtml}
           <noscript><p class="small"><a href="${mailto}">Email us</a></p></noscript>
           <script>
           (function () {
-            var form = document.currentScript.parentElement;
+            var form = document.currentScript.parentElement;${requestScript}
             form.addEventListener("submit", function (event) {
               event.preventDefault();
               var lines = [];
@@ -593,7 +592,8 @@ export function inquiryForm({ subject, fields, submitLabel, note, style, todo })
               }
               var mailSubject = form.getAttribute("data-subject") || "Credtent inquiry";
               var topic = form.querySelector("[name=topic]");
-              if (topic && topic.value) mailSubject += ": " + topic.value;
+              if (topic && topic.value) mailSubject += ": " + topic.value;${requests ? `
+              if (asked) mailSubject = asked;` : ""}
               window.location.href = "${mailto}?subject=" + encodeURIComponent(mailSubject) + "&body=" + encodeURIComponent(lines.join("\\n"));
             });
           })();

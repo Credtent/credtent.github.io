@@ -7,6 +7,7 @@ import { loadPrivateNames, redactLine } from "../scripts/private-names.mjs";
 import { comPages } from "./lib/com.mjs";
 import { ADDRESS_HTML, CAPSULE, LICENSE_SENTENCE } from "./lib/copy.mjs";
 import { orgPages } from "./lib/org.mjs";
+import { formId } from "./lib/forms.mjs";
 import { applyPageEdits } from "./lib/page-edits.mjs";
 import { privacyDate } from "./lib/privacy.mjs";
 import { creditLine, renderPage } from "./lib/render.mjs";
@@ -435,7 +436,7 @@ ${LICENSE_SENTENCE}
 - [About](https://credtent.com/about): Credtent, Inc. is a Delaware Public Benefit Corporation and a Certified B Corp, founded by E.R. Burgess and Dr. Galen Buckwalter.
 - [FAQ](https://credtent.com/faq): Answers for AI companies and content owners on licensing scope, documentation, and valuation limits.
 - [Pricing](https://credtent.com/pricing): Licensing is open to anyone at Credtent's 15% on deals it makes, with a paid licensing plan for everyone planned for 2027; auditing (Opt-Out Premium) is US$49 a year for an individual or from US$299 a year for an organization.
-- [Contact](https://credtent.com/contact): AI companies can use the licensing form. Content owners start an inquiry in the app. Other questions open an email.
+- [Contact](https://credtent.com/contact): AI companies can use the licensing form. Content owners start an inquiry in the app. Other questions ${formId("comContact") ? "use the short form" : "open an email"}.
 
 ${consentHidden ? "Opt-out" : "Opt-out and Creative Consent"}: see https://credtent.org/llms.txt
 `

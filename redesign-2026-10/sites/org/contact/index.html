@@ -50,7 +50,7 @@
   <main id="content">
     <div class="wrap section-tight"><p class="eyebrow">Contact</p><h1>Contact Credtent.</h1><p class="capsule">Send us a question about the <span class="nb">opt-out</span>, Creative Consent, or anything else on this site.</p></div>
     <section class="section"><div class="wrap grid-2">
-        <form class="form" action="mailto:hello@credtent.org" method="post" enctype="text/plain" data-subject="Credtent inquiry">
+        <form class="form" action="mailto:hello@credtent.org" method="post" enctype="text/plain" data-subject="Credtent inquiry" data-requests="{&quot;opt-out-premium-beta&quot;:&quot;Ask to join the beta: Opt-Out Premium&quot;}">
           <label>Name <input name="name" type="text" autocomplete="name" required></label>
           <label>Email <input name="email" type="email" autocomplete="email" required></label>
           <label>Message <textarea name="message" required></textarea></label>
@@ -60,6 +60,10 @@
           <script>
           (function () {
             var form = document.currentScript.parentElement;
+            var asked = JSON.parse(form.getAttribute("data-requests"))[new URLSearchParams(window.location.search).get("request")];
+            var box = form.querySelector("[name=message]");
+            if (typeof asked !== "string") asked = "";
+            if (asked && box && !box.value) box.value = asked;
             form.addEventListener("submit", function (event) {
               event.preventDefault();
               var lines = [];
@@ -77,6 +81,7 @@
               var mailSubject = form.getAttribute("data-subject") || "Credtent inquiry";
               var topic = form.querySelector("[name=topic]");
               if (topic && topic.value) mailSubject += ": " + topic.value;
+              if (asked) mailSubject = asked;
               window.location.href = "mailto:hello@credtent.org?subject=" + encodeURIComponent(mailSubject) + "&body=" + encodeURIComponent(lines.join("\n"));
             });
           })();

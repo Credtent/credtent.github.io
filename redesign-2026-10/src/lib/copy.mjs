@@ -17,6 +17,12 @@ export const SIGN_UP = AEGIS + "/";
 export const CONTENT_PARTNER_INQUIRY = AEGIS + "/inquiries/content-partner";
 export const BOOK = "https://collaborithmic.com/";
 
+// Opt-Out Premium is in beta (EB 2026-12-24). The label and the button stay on every place that uses them until EB says
+// so, after the first audit after the pause is finished. Requests use the credtent.org contact form.
+export const BETA_LABEL = '<span class="beta-tag">Beta</span>';
+export const BETA_REQUEST = { "opt-out-premium-beta": "Ask to join the beta: Opt-Out Premium" };
+export const BETA_BUTTON = '<a class="btn" href="https://credtent.org/contact?request=opt-out-premium-beta">Ask to join the beta</a>';
+
 export function price(amount) {
   return `<span class="price">${amount}</span>`;
 }

@@ -1,5 +1,5 @@
-import { ADDRESS_HTML, BOOK, CAPSULE, CONTENT_PARTNER_INQUIRY, LICENSE_SENTENCE, OPT_OUT_FLOW, SIGN_UP } from "./copy.mjs";
-import { ORG_ID, diagramHtml, figure, inquiryForm, picture, tallyEmbed } from "./render.mjs";
+import { ADDRESS_HTML, BETA_BUTTON, BETA_LABEL, BOOK, CAPSULE, CONTENT_PARTNER_INQUIRY, LICENSE_SENTENCE, OPT_OUT_FLOW, SIGN_UP } from "./copy.mjs";
+import { ORG_ID, diagramHtml, figure, formSlot, picture, tallyEmbed } from "./render.mjs";
 import { COM_HERO_SIZES, comHero } from "./heroes.mjs";
 
 function editions() {
@@ -646,10 +646,12 @@ export function comPages(images) {
         </div>
         <div id="other" style="margin-top:44px">
           <h2>Valuation, citation licensing, or another question</h2>
-          ${inquiryForm({
+          ${formSlot({
+            form: "comContact",
+            title: "Credtent.com Contact",
             subject: "Credtent inquiry",
             submitLabel: "Open in email",
-            note: "Sending opens your email app.",
+            emailNote: "Sending opens your email app.",
             // Two columns when there is room, one on a phone.
             style: "grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))",
             fields: `<div style="display:grid;gap:14px">
@@ -713,8 +715,8 @@ export function comPages(images) {
         <p class="lede">Opt out for free, or license your work and earn from the deals Credtent closes with AI companies.</p>
         <div class="grid-4" style="margin-top:24px">
           <article class="card"><p class="kicker">For every creative</p><h3>Opt-Out Free</h3><p><span class="price">US$0</span></p><p class="small">Credtent does not plan to charge for the free opt-out.</p><ul><li>Add your name and works to the opt-out list</li><li>Include your website or specific pages</li><li>Each opt-out notice recorded with its delivery date</li></ul><div class="btn-row"><a class="btn" href="https://credtent.org/opt-out">Get started</a></div></article>
-          <article class="card"><p class="kicker">For individual creatives who want audits</p><h3>Opt-Out Premium</h3><p><span class="price">US$49</span> a year</p><ul><li>Everything in Opt-Out Free</li><li>Works enrolled in periodic AI model audits</li><li>Early access to the licensing corpus</li><li>Start paying by January 31, 2027, and you will not pay the paid licensing plan planned for 2027 for as long as you keep paying the auditing fee.</li></ul><div class="btn-row"><a class="btn" href="https://credtent.org/premium">Read about Opt-Out Premium</a></div></article>
-          <article class="card"><p class="kicker">For rights holders who want audits</p><h3>Opt-Out Premium for rights holders</h3><p>From <span class="price">US$299</span> a year, scaling with catalog size</p><ul><li>Everything in Opt-Out Free</li><li>Works enrolled in periodic AI model audits</li><li>Does not include licensing</li><li>Start paying by January 31, 2027, and you will not pay the paid licensing plan planned for 2027 for as long as you keep paying the auditing fee.</li></ul><div class="btn-row"><a class="btn" href="https://credtent.org/premium">Read about Opt-Out Premium</a></div></article>
+          <article class="card"><p class="kicker">For individual creatives who want audits</p><h3>Opt-Out Premium</h3><p class="beta-line">${BETA_LABEL}</p><p><span class="price">US$49</span> a year</p><ul><li>Everything in Opt-Out Free</li><li>Works enrolled in periodic AI model audits</li><li>Early access to the licensing corpus</li><li>Start paying by January 31, 2027, and you will not pay the paid licensing plan planned for 2027 for as long as you keep paying the auditing fee.</li></ul><div class="btn-row">${BETA_BUTTON}<a class="btn btn-ghost" href="https://credtent.org/premium">Read about Opt-Out Premium</a></div></article>
+          <article class="card"><p class="kicker">For rights holders who want audits</p><h3>Opt-Out Premium for rights holders</h3><p class="beta-line">${BETA_LABEL}</p><p>From <span class="price">US$299</span> a year, scaling with catalog size</p><ul><li>Everything in Opt-Out Free</li><li>Works enrolled in periodic AI model audits</li><li>Does not include licensing</li><li>Start paying by January 31, 2027, and you will not pay the paid licensing plan planned for 2027 for as long as you keep paying the auditing fee.</li></ul><div class="btn-row">${BETA_BUTTON}<a class="btn btn-ghost" href="https://credtent.org/premium">Read about Opt-Out Premium</a></div></article>
           <article class="card"><p class="kicker">For individual creatives ready to license</p><h3>Licensing for individuals</h3><p><span class="price">15%</span> of licenses Credtent makes</p><ul class="small promo-terms"><li>A paid licensing plan for everyone is planned for 2027. Anyone who starts paying for auditing by January 31, 2027 will not pay it for as long as they keep paying the auditing fee. Until then, licensing costs only Credtent's 15% on deals it makes.</li></ul><ul><li>Everything in Opt-Out Free</li><li>Upload your content</li><li>Content valuation</li><li>Listing in the Credtent marketplace</li></ul><div class="btn-row"><a class="btn" href="https://app.credtent.org/">Get started</a></div></article>
           <article class="card"><p class="kicker">For publishers and representatives</p><h3>Rights-Holder Licensing</h3><p><span class="price">15%</span> of licenses Credtent makes, at any catalog size</p><ul><li>Everything in licensing for individuals</li><li>Bring in work by the creatives you publish or represent</li><li>Each creative is credited for their own work</li><li>Help from our team for larger catalogs</li></ul><div class="btn-row"><a class="btn" href="https://app.credtent.org/">Get started</a></div></article>
         </div>

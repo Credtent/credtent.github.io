@@ -1,5 +1,5 @@
-import { ADDRESS_HTML, BOOK, CAPSULE, OPT_OUT_FLOW, SIGN_IN, price } from "./copy.mjs";
-import { ORG_ID, TALLY_FORM_IDS, bcorpBadge, figure, formSlot, picture } from "./render.mjs";
+import { ADDRESS_HTML, BETA_BUTTON, BETA_LABEL, BETA_REQUEST, BOOK, CAPSULE, OPT_OUT_FLOW, SIGN_IN, price } from "./copy.mjs";
+import { ORG_ID, bcorpBadge, figure, formSlot, picture } from "./render.mjs";
 import { CREATIVE_SENTENCE, ORG_HERO_SIZES, STEP_ARROWS, orgHero } from "./heroes.mjs";
 
 export function orgPages(images) {
@@ -65,11 +65,11 @@ export function orgPages(images) {
       <section class="section" id="premium">
         <div class="wrap premium">
           <div>
-            <p class="eyebrow">Periodic AI model audits</p>
+            <p class="eyebrow">Periodic AI model audits ${BETA_LABEL}</p>
             <h2>Enroll your works in periodic AI model audits.</h2>
             <p class="lede">Opt-Out Premium includes audit enrollment, and Credtent records the results.</p>
             <p class="note">Audit results are not proof of dataset inclusion or infringement.</p>
-            <div class="btn-row"><a class="btn" href="/premium">See Opt-Out Premium</a><a class="btn btn-ghost" href="/resources/auditing">Understand auditing</a></div>
+            <div class="btn-row">${BETA_BUTTON}<a class="btn btn-ghost" href="/premium">See Opt-Out Premium</a><a class="btn btn-ghost" href="/resources/auditing">Understand auditing</a></div>
           </div>
           <div class="price-stack">
             <p class="price-meta">Opt-Out Premium for individuals</p>
@@ -159,12 +159,13 @@ export function orgPages(images) {
         <h2>Represent a platform?</h2>
         <p class="lede">You can submit a clarification, a correction, or an updated policy for review.</p>
         ${formSlot({
-          id: TALLY_FORM_IDS.consentClarification,
+          form: "consentClarification",
           title: "Creative Consent platform clarification",
           subject: "Creative Consent platform clarification",
           submitLabel: "Open in email",
           style: "margin-top:18px",
-          note: "Submissions are reviewed and do not automatically change an assessment. Sending opens your email app.",
+          note: "Submissions are reviewed and do not automatically change an assessment.",
+          emailNote: "Sending opens your email app.",
           fields: `<label>Platform / organization <input name="platform" type="text" required></label>
           <label>Supporting policy URL <input name="policy" type="url" required></label>
           <label>Scope and requested correction <textarea name="scope" required></textarea></label>`
@@ -174,12 +175,12 @@ export function orgPages(images) {
         <h2>Get Creative Consent updates.</h2>
         <p class="lede">Choose to receive relevant policy and assessment updates. You can unsubscribe at any time.</p>
         ${formSlot({
-          id: TALLY_FORM_IDS.consentUpdates,
+          form: "consentUpdates",
           title: "Creative Consent updates",
           subject: "Creative Consent updates",
           submitLabel: "Email us to subscribe",
           style: "margin-top:18px",
-          note: "Sending opens your email app.",
+          emailNote: "Sending opens your email app.",
           fields: `<label>Email address <input name="email" type="email" autocomplete="email" required></label>
           <label><span><input name="consent" type="checkbox"> Yes, send me Creative Consent updates.</span></label>`
         })}
@@ -262,10 +263,11 @@ export function orgPages(images) {
       title: "Opt-Out Premium | Credtent",
       description: "Opt-Out Premium enrolls works in Credtent's periodic AI model audits: US$49 a year for an individual, or from US$299 a year for an organization.",
       eyebrow: "Opt-Out Premium",
+      eyebrowTag: BETA_LABEL,
       h1: "Enroll your works in periodic AI model audits.",
       capsule: "Opt-Out Premium enrolls works in Credtent's periodic AI model audits and does not include licensing: US$49 a year for an individual, or from US$299 a year for an organization.",
       capsuleNote: "Audit results are not proof of dataset inclusion or infringement.",
-      actions: `<div class="btn-row"><a class="btn" href="/resources/auditing">Understand auditing</a></div>`,
+      actions: `<div class="btn-row">${BETA_BUTTON}<a class="btn btn-ghost" href="/resources/auditing">Understand auditing</a></div>`,
       crumbs: [{ name: "Opt-Out Premium", href: "https://credtent.org/premium" }],
       extraLd: [{
         "@type": "Service",
@@ -669,11 +671,12 @@ export function orgPages(images) {
       faq: [],
       main: `<section class="section"><div class="wrap grid-2">
         ${formSlot({
-          id: TALLY_FORM_IDS.orgContact,
+          form: "orgContact",
           title: "Credtent.org Contact",
           subject: "Credtent inquiry",
           submitLabel: "Open in email",
-          note: "Sending opens your email app.",
+          emailNote: "Sending opens your email app.",
+          requests: BETA_REQUEST,
           fields: `<label>Name <input name="name" type="text" autocomplete="name" required></label>
           <label>Email <input name="email" type="email" autocomplete="email" required></label>
           <label>Message <textarea name="message" required></textarea></label>`

@@ -8,6 +8,7 @@ import { findNames } from "./private-names.mjs";
 import "./test-frame.mjs";
 import "./test-copy-com.mjs";
 import "./test-copy-org.mjs";
+import "./test-forms.mjs";
 
 const hits = (html, id) => BANNED.find((b) => b.id === id).re.test(scanText(html));
 // Guild fixtures are assembled from pieces so this file, which the S3 sync publishes, carries no Guild text (LD-077).

@@ -609,6 +609,10 @@ main > section.section:has(> .wrap.prose > p:only-child) { padding-top: 28px; pa
 .tally-embed:not(.embed-failed) > p.small a { min-height: 44px; display: inline-flex; border-width: 0; padding: 0; justify-content: flex-start; font-size: 16px; font-weight: 600; text-decoration: underline; border-radius: 0; }
 .tally-embed:not(.embed-failed) > p.small a:hover { background: none; color: var(--purple); }
 
+/* The "Beta" label on Opt-Out Premium: beside the small line above a heading, or on its own line in a price card. */
+.beta-tag { display: inline-block; padding: 3px 11px; border-radius: 999px; background: var(--ink); color: #fff; font-family: var(--font-body); font-size: 13px; font-weight: 700; line-height: 1.4; letter-spacing: 0; text-transform: none; }
+.beta-line { margin: 0 0 8px; }
+
 /* contact plaque: both sites */
 .contact-panel {
   position: relative; align-self: start; margin: 0; padding: 30px 30px 28px; border-radius: 18px; background: #fff;

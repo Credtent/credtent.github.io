@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { loadPrivateNames, redactLine } from "./private-names.mjs";
-import { TALLY_FORM_IDS } from "../src/lib/render.mjs";
+import { formId } from "../src/lib/forms.mjs";
 import { audienceWordOutsideCharter } from "./charter-quote.mjs";
 import { UNFAIR_USE } from "../src/lib/search-data.mjs";
 
@@ -387,7 +387,9 @@ if (!contact.includes('href="https://app.credtent.org/inquiries/content-partner"
 if (!/<dt>Email<\/dt>\s*<dd><a href="mailto:hello@credtent.org">hello@credtent.org<\/a><\/dd>/.test(contact)) {
   fail("com contact is missing the labeled Email row for hello@");
 }
-if (!contact.includes('action="mailto:hello@credtent.org"')) fail("com contact is missing the remaining mailto form");
+if ((contact.match(/action="mailto:hello@credtent.org"/g) || []).length !== expectSlot(contact, "com contact", formId("comContact"))) {
+  fail("com contact form does not match its Tally slot");
+}
 const owners = fs.readFileSync(path.join(sites["https://credtent.com"], "content-owners/index.html"), "utf8");
 if (!owners.includes('href="https://app.credtent.org/inquiries/content-partner"')) fail("content owners CTA does not open the app inquiry page");
 if (owners.includes("#content-partners") || owners.includes("VL10Ga")) fail("content owners CTA still points at the Tally section");
@@ -396,12 +398,12 @@ const consent = fs.readFileSync(path.join(sites["https://credtent.org"], "creati
 if (/TODO\(Eric\): No Tally/.test(orgContact) || /TODO\(Eric\): No Tally/.test(consent)) {
   fail("mailto pages still have a Tally TODO");
 }
-const orgMailto = expectSlot(orgContact, "org contact", TALLY_FORM_IDS.orgContact);
+const orgMailto = expectSlot(orgContact, "org contact", formId("orgContact"));
 if ((orgContact.match(/action="mailto:hello@credtent.org"/g) || []).length !== orgMailto) {
   fail("org contact form does not match its Tally slot");
 }
-const consentMailto = expectSlot(consent, "creative consent clarification", TALLY_FORM_IDS.consentClarification)
-  + expectSlot(consent, "creative consent updates", TALLY_FORM_IDS.consentUpdates);
+const consentMailto = expectSlot(consent, "creative consent clarification", formId("consentClarification"))
+  + expectSlot(consent, "creative consent updates", formId("consentUpdates"));
 if ((consent.match(/action="mailto:hello@credtent.org"/g) || []).length !== consentMailto) {
   fail("creative consent forms do not match their Tally slots");
 }
