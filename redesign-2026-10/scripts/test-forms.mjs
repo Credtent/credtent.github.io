@@ -117,8 +117,8 @@ test("badge request: the platform page and the badges page lead to it, and it st
   assert.match(unset["org/creative-consent/apply"], /<meta name="robots" content="noindex/);
 });
 
-// EB 2026-12-28, on decision cards. Full: his sentence word for word, moderation included. Optional: the platform trains,
-// and the creative has a real choice, by opt-in or by a clear, free, simple opt-out that works. None: unchanged.
+// EB 2026-12-28, on decision cards: all three sentences approved word for word, and so are the heading and the "sharing"
+// and "choice" questions tested below. A change to any of them needs his word.
 const LABELS = {
   "Full Protection": "The platform does not train AI on your work at all, and does not share it for AI training, whatever it is paid. The only exception is the platform's own search, recommendation and moderation models.",
   "Optional Protection": "The platform trains AI on its members' work, but you have a real choice: it trains on yours only if you opt in, or it gives you a clear, free, simple opt-out that works.",
@@ -145,6 +145,12 @@ test("badge request: the answers tell the three labels apart", () => {
   assert.ok(!words.includes("for AI use?"));
   // Optional Protection by opt-out turns on whether the opt-out is clear, simple, free and working.
   assert.ok(words.includes("What choice does a creative have, how do they find and use it, what does it cost them, and what changes once they use it?"));
+});
+
+test("badge request: passing work on for RAG or Citation is its own question, right after passing it on to Train", () => {
+  const page = applyPage(unset);
+  assert.ok(page.includes('<label>Do you pass it to other companies for RAG or Citation, whether or not you are paid? <select name="sharing-answers" required>'));
+  assert.match(page, /name="sharing" required>(?:(?!<label>)[\s\S])*<label>Do you pass it to other companies for RAG or Citation,/);
 });
 
 test("badge request: a platform's own search, recommendation and moderation models are answered apart from other Train use", () => {
@@ -174,7 +180,7 @@ test("badge request: it asks who is covered, does not ask which label the platfo
 test("badge request: Train, RAG and Citation are explained and each is asked with the same four answers", () => {
   const words = text(applyPage(unset));
   for (const line of [RIGHT_MEANS.train, RIGHT_MEANS.rag, "Citation means answer-level use, with the source cited."]) assert.ok(words.includes(line), line);
-  for (const name of ["train", "own-models", "rag", "citation", "sharing"]) {
+  for (const name of ["train", "own-models", "rag", "citation", "sharing", "sharing-answers"]) {
     const select = applyPage(unset).match(new RegExp(`<select name="${name}" required>([\\s\\S]*?)</select>`))[1];
     assert.deepEqual([...select.matchAll(/<option>([^<]*)<\/option>/g)].map((m) => m[1]), ["Never", "Only when the creative says yes", "Unless the creative says no", "Always"], name);
   }
@@ -183,7 +189,7 @@ test("badge request: Train, RAG and Citation are explained and each is asked wit
 test("badge request: every field reaches the email, and the authority and agreement boxes are required", () => {
   const form = applyPage(unset).match(/<form class="form"[\s\S]*?<\/form>/)[0];
   const names = [...form.matchAll(/<(?:input|select|textarea) name="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(names, ["name", "role", "email", "authority", "platform", "address", "work", "terms", "terms-date", "privacy", "privacy-date", "ai-policy", "ai-policy-date", "train", "own-models", "rag", "citation", "sharing", "choice", "coverage", "earlier-work", "changes", "agreement"]);
+  assert.deepEqual(names, ["name", "role", "email", "authority", "platform", "address", "work", "terms", "terms-date", "privacy", "privacy-date", "ai-policy", "ai-policy-date", "train", "own-models", "rag", "citation", "sharing", "sharing-answers", "choice", "coverage", "earlier-work", "changes", "agreement"]);
   // The email is built from labels, so a field outside a label would be lost without a word.
   assert.equal((form.match(/<label>/g) || []).length, names.length);
   for (const box of ["authority", "agreement"]) assert.match(form, new RegExp(`<input name="${box}" type="checkbox" required>`));

@@ -14,7 +14,7 @@ export const RIGHTS_EXPLAINED = `${RIGHT_MEANS.train} ${RIGHT_MEANS.rag} ${RIGHT
 export const FULL_PROTECTION = "The platform does not train AI on your work at all, and does not share it for AI training, whatever it is paid. The only exception is the platform's own search, recommendation and moderation models.";
 
 // Optional Protection: EB ruled on 2026-12-28 that either path earns it, training only on opt-in, or a clear, free, simple
-// opt-out that works. The rule is his; this wording is a draft that waits for his yes. Every page takes it from here.
+// opt-out that works. He approved this sentence word for word that day; a change needs his word. Every page takes it from here.
 export const OPTIONAL_PROTECTION = "The platform trains AI on its members' work, but you have a real choice: it trains on yours only if you opt in, or it gives you a clear, free, simple opt-out that works.";
 
 export const CAPSULE = {

@@ -1,7 +1,9 @@
 // credtent.org/creative-consent/apply: where a platform asks for its Creative Consent label and badge (EB 2026-12-28).
-// The new sentences here are drafts that wait for his approval, so the page stays out of search. The three label
+// Most sentences here are drafts that wait for his approval, so the page stays out of search. The three label
 // descriptions and the Train, RAG and Citation sentences are the same ones the rest of the site uses. EB approved the
-// Full Protection sentence that day, moderation included, so the two Train questions keep those models apart.
+// label descriptions that day, moderation included in Full Protection, so the two Train questions keep those models
+// apart. He also approved the "sharing" and "choice" questions word for word. "sharing-answers" is the separate question
+// on RAG and Citation he asked for; its wording waits for his yes, and it does not affect the label.
 import { FULL_PROTECTION, OPTIONAL_PROTECTION, RIGHTS_EXPLAINED } from "./copy.mjs";
 import { formSlot } from "./render.mjs";
 
@@ -36,6 +38,7 @@ const FIELDS = `<h3>1. You and your platform</h3>
           ${pick("Do you use it for RAG?", "rag", USE)}
           ${pick("Do you use it for Citation?", "citation", USE)}
           ${pick("Do you pass it to other companies to Train AI, whether or not you are paid?", "sharing", USE)}
+          ${pick("Do you pass it to other companies for RAG or Citation, whether or not you are paid?", "sharing-answers", USE)}
           ${area("What choice does a creative have, how do they find and use it, what does it cost them, and what changes once they use it?", "choice")}
           ${area("Does this apply to every account type, every region and every kind of work? If not, what is left out?", "coverage")}
           ${pick("Does that choice cover work posted earlier?", "earlier-work", ["Yes", "In part", "No", "There is no choice"])}
