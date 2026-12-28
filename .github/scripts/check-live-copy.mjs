@@ -95,6 +95,11 @@ export const RULES = [
     const words = x.split(/\s+/).filter((w) => /[a-z]/i.test(w)).length;
     return words >= 2 && ((/\b85\s?(%|percent)/i.test(x) && !/standard terms/i.test(x)) || (/\b85\s?[\/\-\u2013]\s?15\b/.test(x) && !/\bstandard\b/i.test(x)));
   }) },
+  // Payout wording (EB cards 2026-12-28; LD-072 item 6): the owner receives what Credtent receives, minus the 15% fee,
+  // minus third-party transaction costs. "Gross" beside revenue or a payout denies the costs; "keep 85" or "earn 85"
+  // needs the costs named on the same page, in those words.
+  { id: "gross-payout", re: /\bgross\b[^.<]{0,40}\b(revenues?|licens\w+|splits?|deals?|payouts?|payments?|paid|royalt\w+|earnings|proceeds|receipts|fees?)\b|(\b(revenues?|licens\w+|splits?|deals?|payouts?|payments?|paid|royalt\w+|earnings|proceeds|receipts|fees?|85|15)\b)[^.<]{0,40}\bgross\b/i },
+  { id: "keep-or-earn-85-without-costs", test: (text) => /\b(keep(s|ing)?|kept|earn(s|ed|ing)?)\s+(\w+\s+){0,3}85\b/i.test(text) && !/\bthird-party transaction costs\b/i.test(text) },
   { id: "present-tense-audits", re: /\bCredtent (also )?audits AI models\b|\baudits AI models periodically\b/i },
   { id: "product-name", re: /Credtent Aegis/i },
   { id: "round-the-clock", re: /24\/7|around-the-clock/i },

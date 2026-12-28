@@ -111,7 +111,44 @@ test("the names list ignores a local file in CI and counts unique entries", asyn
 test("rules ported from the new-sites gate: whatever the deal size; every deal near 85% needs standard terms", () => {
   assert.ok(hit("<p>Royalties are paid quarterly, whatever the deal size.</p>", "every-contract-split"));
   assert.ok(hit("<p>Owners get every deal at 85% of revenue.</p>", "every-contract-or-no-exceptions"));
-  assert.ok(!hit("<p>Owners approve every deal before it executes, receive 85% of gross licensing revenue under standard terms.</p>", "every-contract-or-no-exceptions"));
+  assert.ok(!hit("<p>Owners approve every deal before it executes, receive 85% of licensing revenue under standard terms.</p>", "every-contract-or-no-exceptions"));
+});
+
+// Payout wording (EB cards 2026-12-28; LD-072 item 6): costs come out besides the 15% fee, so no page says "gross", and
+// a page that says an owner keeps or earns 85% also names the third-party transaction costs.
+test("gross-payout: gross beside revenue or a payout fails, in text, attributes and search data; other uses pass", () => {
+  for (const html of [
+    "<p>The split is applied to gross revenue, not net.</p>",
+    "<p>Under standard terms, 85% of gross licensing revenue goes to you.</p>",
+    "<p>Credtent's standard split is on the gross.</p>",
+    "<p>You receive a share of the gross payout.</p>",
+    '<meta name="description" content="Owners receive 85% of Gross Revenues under standard terms.">',
+    '<script type="application/ld+json">{"text":"Credtent retains 15% of gross licensing revenue."}</script>',
+  ]) assert.equal(hit(html, "gross-payout"), true, html);
+  for (const html of [
+    "<p>That claim is grossly inaccurate about licensing.</p>",
+    "<p>The film was a gross-out comedy.</p>",
+    "<p>You receive what Credtent receives, minus Credtent's 15% platform fee, minus third-party transaction costs.</p>",
+  ]) assert.equal(hit(html, "gross-payout"), false, html);
+});
+test("keep-or-earn-85-without-costs: fails unless the same page names the third-party transaction costs", () => {
+  const costs = "<p>Third-party transaction costs come out of a license payment.</p>";
+  for (const html of [
+    "<p>Under standard terms, you keep 85% of each deal.</p>",
+    "<p>Under our standard terms, you earn 85% of each deal we close.</p>",
+    "<p>Under standard terms, the owner keeps the full 85 percent.</p>",
+    '<meta name="description" content="Under standard terms, owners earn 85% of each deal.">',
+  ]) {
+    assert.equal(hit(html, "keep-or-earn-85-without-costs"), true, html);
+    assert.equal(hit(html + costs, "keep-or-earn-85-without-costs"), false, html);
+  }
+  // Another name for the costs does not count, and the 85/15 label alone is not a payout claim.
+  assert.equal(hit("<p>Under standard terms, you keep 85%.</p><p>Applicable transaction costs apply.</p>", "keep-or-earn-85-without-costs"), true);
+  assert.equal(hit("<h3>Standard 85/15 revenue split</h3>", "keep-or-earn-85-without-costs"), false);
+});
+test("the payout rules run on served pages and text files, and print the line", () => {
+  const root = tmp({ "a.html": "<p>ok</p>\n<p>Under standard terms, 85% of gross revenue goes to owners.</p>", "llms.txt": "ok\nUnder standard terms, owners keep 85% of each deal." });
+  assert.deepEqual(run({ env: { CREDTENT_REVIEW_NAMES: LIST }, localFile: null, root }), ["a.html:2: gross-payout", "llms.txt:2: keep-or-earn-85-without-costs"]);
 });
 
 // Round-four verify (2026-11-02).
