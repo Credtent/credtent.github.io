@@ -9,6 +9,14 @@ export const RIGHT_MEANS = {
 };
 export const RIGHTS_EXPLAINED = `${RIGHT_MEANS.train} ${RIGHT_MEANS.rag} ${RIGHT_MEANS.citation}`;
 
+// Creative Consent, Full Protection: EB approved this sentence word for word on 2026-12-28, moderation included. A
+// change needs his word. Every page takes it from here.
+export const FULL_PROTECTION = "The platform does not train AI on your work at all, and does not share it for AI training, whatever it is paid. The only exception is the platform's own search, recommendation and moderation models.";
+
+// Optional Protection: EB ruled on 2026-12-28 that either path earns it, training only on opt-in, or a clear, free, simple
+// opt-out that works. He approved this sentence word for word that day; a change needs his word. Every page takes it from here.
+export const OPTIONAL_PROTECTION = "The platform trains AI on its members' work, but you have a real choice: it trains on yours only if you opt in, or it gives you a clear, free, simple opt-out that works.";
+
 export const CAPSULE = {
   comHome: "Credtent is a neutral marketplace that helps content owners and AI companies agree permitted AI uses, value content, and license it for training and for use in AI answers.",
   training: `A Train license from Credtent covers a defined set of works with documented origins, with scope, compensation, and access to new work agreed in the license. ${RIGHT_MEANS.train}`,

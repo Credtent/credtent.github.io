@@ -115,9 +115,9 @@ export function staysNoindex(rel) {
   // standards/index.html: held out of the index until EB approves the finished text; it then launches visible (EB 2026-12-28).
   return rel === "404.html" || rel.startsWith("parking/") || rel === "lws/index.html" || rel === "standards/index.html" || rel === "creative-origin/index.html" || rel.startsWith("terms-of-service/upcoming/") ||
     /^resources\/(what-an-opt-out-can-do|how-to-read-platform-terms|use-ai-without-giving-up-judgment)\/index\.html$/.test(rel) ||
-    /^creative-consent(\/(platforms|guide))?\/index\.html$/.test(rel);
+    /^creative-consent(\/(platforms|guide|apply))?\/index\.html$/.test(rel);
 }
-// The four message forms must be real before the sites go live (EB 2026-12-28): one line per form that is not.
+// The five message forms must be real before the sites go live (EB 2026-12-28): one line per form that is not.
 export function formAddressProblems(addresses = FORM_ADDRESSES) {
   return Object.keys(FORMS).flatMap((name) => {
     try {
