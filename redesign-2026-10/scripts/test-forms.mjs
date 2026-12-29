@@ -147,6 +147,7 @@ test("badge request: the answers tell the three labels apart", () => {
   assert.ok(words.includes("What choice does a creative have, how do they find and use it, what does it cost them, and what changes once they use it?"));
 });
 
+// EB approved this question and its four answers word for word on 2026-12-28.
 test("badge request: passing work on for RAG or Citation is its own question, right after passing it on to Train", () => {
   const page = applyPage(unset);
   assert.ok(page.includes('<label>Do you pass it to other companies for RAG or Citation, whether or not you are paid? <select name="sharing-answers" required>'));
@@ -166,14 +167,38 @@ test("badge request: the terms and privacy dates are asked only if stated, and t
   for (const link of ["terms", "privacy"]) assert.ok(page.includes(`<input name="${link}" type="url" required>`), link);
 });
 
-test("badge request: it asks who is covered, does not ask which label the platform wants, and promises a new reading only when told", () => {
+// EB 2026-12-29, on decision cards: for Full or Optional Protection the promise or choice must cover earlier work, every
+// region and every account type, each asked as its own question. The wording tested here waits for his yes.
+test("badge request: earlier work, regions and account types are three required questions, and what is left out is optional", () => {
   const page = applyPage(unset);
-  assert.ok(page.includes('<label>Does this apply to every account type, every region and every kind of work? If not, what is left out? <textarea name="coverage" required></textarea></label>'));
-  assert.ok(!/Which label do you believe fits/.test(page));
+  const asked = {
+    "earlier-work": "Does your promise not to Train AI, or the choice you give, cover work posted earlier?",
+    regions: "Does that promise or choice cover every region?",
+    "account-types": "Does that promise or choice cover every account type, free and paid?"
+  };
+  for (const [name, question] of Object.entries(asked)) {
+    const [, options] = page.match(new RegExp(`<select name="${name}" required>([\\s\\S]*?)</select>`)) || [];
+    assert.ok(options && page.includes(`<label>${question} <select name="${name}" required>`), name);
+    assert.deepEqual([...options.matchAll(/<option>([^<]*)<\/option>/g)].map((m) => m[1]), ["Yes", "In part", "No", "There is no promise or choice"], name);
+  }
+  assert.ok(page.includes('<label>If anything is left out, including any kind of work, what is it? <textarea name="left-out"></textarea></label>'));
+  assert.ok(!/name="coverage"|Which label do you believe fits/.test(page));
+});
+
+test("badge request: the platform must agree to give at least 30 days' notice, and the page says the terms are then read again", () => {
+  assert.ok(applyPage(unset).includes('<label><span><input name="notice" type="checkbox" required> I agree that this platform will tell Credtent at least 30 days before it changes its AI training terms, that Credtent will review the badge again at each change, and that Credtent can withdraw the badge if the platform does not give that notice.</span></label>'));
   for (const pages of [unset, set]) {
     const words = text(applyPage(pages));
-    assert.ok(words.includes("When you tell us your terms have changed, we read them again."));
+    assert.ok(words.includes("You agree to tell us at least 30 days before your AI training terms change. We then read them again, and the label can change or be withdrawn."));
     assert.ok(!words.includes("When your terms change, we read them again."));
+  }
+});
+
+test("badge request: the page says what a paid or hard opt-out gets and what must be covered, in both states", () => {
+  for (const pages of [unset, set]) {
+    const words = text(applyPage(pages));
+    assert.ok(words.includes("An opt-out that costs money, or is hard to find or use, gets No Protection."));
+    assert.ok(words.includes("For Full or Optional Protection, the platform's promise or choice must cover work posted earlier, every region and every account type."));
   }
 });
 
@@ -186,22 +211,24 @@ test("badge request: Train, RAG and Citation are explained and each is asked wit
   }
 });
 
-test("badge request: every field reaches the email, and the authority and agreement boxes are required", () => {
+test("badge request: every field reaches the email, and the authority, notice and agreement boxes are required", () => {
   const form = applyPage(unset).match(/<form class="form"[\s\S]*?<\/form>/)[0];
   const names = [...form.matchAll(/<(?:input|select|textarea) name="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(names, ["name", "role", "email", "authority", "platform", "address", "work", "terms", "terms-date", "privacy", "privacy-date", "ai-policy", "ai-policy-date", "train", "own-models", "rag", "citation", "sharing", "sharing-answers", "choice", "coverage", "earlier-work", "changes", "agreement"]);
+  assert.deepEqual(names, ["name", "role", "email", "authority", "platform", "address", "work", "terms", "terms-date", "privacy", "privacy-date", "ai-policy", "ai-policy-date", "train", "own-models", "rag", "citation", "sharing", "sharing-answers", "choice", "earlier-work", "regions", "account-types", "left-out", "changes", "notice", "agreement"]);
   // The email is built from labels, so a field outside a label would be lost without a word.
   assert.equal((form.match(/<label>/g) || []).length, names.length);
-  for (const box of ["authority", "agreement"]) assert.match(form, new RegExp(`<input name="${box}" type="checkbox" required>`));
+  for (const box of ["authority", "notice", "agreement"]) assert.match(form, new RegExp(`<input name="${box}" type="checkbox" required>`));
 });
 
-test("badge request: both states say a person decides and that applying does not earn a badge, and neither names a fee, a date or a platform", () => {
+test("badge request: both states say a person decides, the review is free and applying does not earn a badge, and neither names a price, a reply time or a platform", () => {
   for (const pages of [unset, set]) {
     const words = text(applyPage(pages));
     assert.ok(words.includes("Applying does not earn a badge."));
     assert.ok(words.includes("A person at Credtent reads the terms and decides."));
-    // "free" in the Optional Protection sentence is about a platform's opt-out, not about what applying costs.
-    assert.ok(!/\bfree\b|\bfee\b|US\$|business days?|\bweeks?\b|within \d/i.test(words.replace(LABELS["Optional Protection"], "")), "a fee or a time is named");
+    // EB 2026-12-29: the review is free. "free" elsewhere is about a platform's opt-out or its accounts.
+    assert.equal(words.split("The review is free.").length - 1, 1);
+    const rest = [LABELS["Optional Protection"], "The review is free.", "every account type, free and paid?"].reduce((w, known) => w.replace(known, ""), words);
+    assert.ok(!/\bfree\b|\bfee\b|US\$|business days?|\bweeks?\b|within \d/i.test(rest), "a fee or a time is named");
     assert.ok(!/YouTube|Facebook|Instagram|LinkedIn|Medium|Substack|Bluesky|Reddit|TikTok|Vimeo|Ghost|SoundCloud|Bandcamp|\bCara\b|AutoCrit|BackerKit|DeviantArt|beehiiv|Patreon|Draft2Digital/i.test(words), "a platform is named");
   }
 });
