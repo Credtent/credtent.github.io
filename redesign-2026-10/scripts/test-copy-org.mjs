@@ -216,8 +216,22 @@ test("payout: every built page that states the split or the fee names the third-
   }
   assert.deepEqual(stated.sort(), ["com/about/index.html", "com/content-owners/index.html", "com/faq/index.html", "com/llms.txt", "com/pricing/index.html", "org/guides/ai-training-data-licensing/index.html"]);
   const guide = page("org", "guides/ai-training-data-licensing").text;
-  assert.ok(guide.includes("Under Credtent's standard 85/15 terms, the rights holders and data providers whose content was licensed receive what Credtent receives, minus Credtent's 15% platform fee, minus third-party transaction costs."));
-  assert.ok(guide.includes("Until then, licensing costs only Credtent's 15% on deals it makes. You receive the rest of each license payment, minus third-party transaction costs."));
+  assert.ok(guide.includes("Under Credtent's standard 85/15 terms, rights holders and data providers receive what Credtent receives for a license of their content, minus Credtent's 15% platform fee, minus third-party transaction costs. The Terms of Service list every deduction."));
+  assert.ok(guide.includes("Until then, licensing costs only Credtent's 15% on deals it makes. Third-party transaction costs come out of a license payment."));
+  assert.ok(fs.readFileSync(path.join(OUT, "com", "llms.txt"), "utf8").includes("Licensing is open to anyone at Credtent's 15% on deals it makes. Under Credtent's standard 85/15 terms, you receive what Credtent receives for a license of your content, minus Credtent's 15% platform fee, minus third-party transaction costs. The Terms of Service list every deduction. A paid licensing plan"));
+});
+
+test("payout: every built page and text file words the formula in the approved form (EB 2026-12-28)", () => {
+  const form = /Under Credtent's standard 85\/15 terms(?: for Starter Partners)?, (?:you receive what Credtent receives for a license of your content|[a-z ]+ receives? what Credtent receives for a license of their content), minus Credtent's 15% platform fee, minus third-party transaction costs\. The Terms of Service list every deduction\./g;
+  let seen = 0;
+  for (const site of ["com", "org"]) for (const f of files(path.join(OUT, site)).filter((f) => /\.(?:html|txt)$/.test(f))) {
+    const raw = decode(fs.readFileSync(f, "utf8")).replace(/\s+/g, " ");
+    const said = count(raw, "what Credtent receives");
+    assert.equal((raw.match(form) || []).length, said, `${path.relative(OUT, f)} words the payout another way`);
+    assert.doesNotMatch(raw, /the rest of each license payment/, path.relative(OUT, f));
+    seen += said;
+  }
+  assert.ok(seen > 0, "no page carries the formula");
 });
 
 test("company map: links show site names, each one distinct and kept on one line", () => {
