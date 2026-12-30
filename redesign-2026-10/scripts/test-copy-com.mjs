@@ -257,6 +257,63 @@ test("C15: search titles", () => {
   for (const [path, title] of Object.entries(titles)) assert.equal(pages.get(path).page.title, title);
 });
 
+// EB 2026-12-28: the 85/15 label stays, every page that shows it says the costs come out, and the deduction besides the
+// fee has one name, "third-party transaction costs". PAYOUT is his approved sentence and the one that follows it, word
+// for word. Where a page speaks about owners, only the subject changes, as on the live site (squash merge 0880f6c3).
+const COSTS = "minus Credtent's 15% platform fee, minus third-party transaction costs.";
+const TERMS = "The Terms of Service list every deduction.";
+const PAYOUT = `Under Credtent's standard 85/15 terms, you receive what Credtent receives for a license of your content, ${COSTS} ${TERMS}`;
+const payoutFor = (who, verb = "receive", tier = "") => `Under Credtent's standard 85/15 terms${tier}, ${who} ${verb} what Credtent receives for a license of their content, ${COSTS} ${TERMS}`;
+const COSTS_OUT = "Third-party transaction costs come out of a license payment.";
+const FORM = /Under Credtent's standard 85\/15 terms(?: for Starter Partners)?, (?:you receive what Credtent receives for a license of your content|[a-z ]+ receives? what Credtent receives for a license of their content), minus Credtent's 15% platform fee, minus third-party transaction costs\. The Terms of Service list every deduction\./g;
+
+test("payout: a page that states the split or the fee also names the third-party transaction costs", () => {
+  let seen = 0;
+  for (const [path, { html }] of pages) {
+    const shown = decode(html);
+    assert.doesNotMatch(shown, /\bgross\b|costs and taxes|payment costs/i, path);
+    assert.doesNotMatch(textOf(html), /\b85\s?(?:%|percent)\s+(?:of|goes|to)\b|\bother 85\s?%/i, path);
+    if (!/\b85\s?(?:%|\/\s?15)|Credtent's 15%|15% of licenses Credtent makes/.test(textOf(html))) continue;
+    seen++;
+    assert.ok(text(path).includes("minus third-party transaction costs"), `${path} leaves the costs out`);
+  }
+  assert.equal(seen, 4, "content owners, about, pricing and FAQ");
+});
+
+test("payout: every formula takes the approved form, on the page and in the search data (EB 2026-12-28)", () => {
+  for (const [path, { html }] of pages) {
+    const shown = decode(html).replace(/\s+/g, " ");
+    assert.equal((shown.match(FORM) || []).length, shown.split("what Credtent receives").length - 1, `${path} words the payout another way`);
+    assert.doesNotMatch(shown, /the rest of each license payment|set an 85\/15 split|minus that fee/, path);
+  }
+});
+
+test("payout: content owners and the FAQ carry the approved sentence, and about carries it for rights holders", () => {
+  for (const path of ["/content-owners", "/faq"]) {
+    has(path, PAYOUT);
+    assert.equal(answer(path, "How does the revenue split work?"), PAYOUT);
+  }
+  has("/about", payoutFor("rights holders"));
+  assert.match(mainOf("/content-owners"), /<h2>Standard 85\/15 terms for the people whose work was licensed\.<\/h2>/);
+});
+
+test("payout: the line on what a payment statement shows names the third-party transaction costs", () => {
+  assert.ok(answer("/content-owners", "When do Credtent partners get paid?").endsWith("Each payment comes with a statement of the licensing revenue, Credtent's 15% fee, third-party transaction costs, and the amount paid to you."));
+});
+
+test("payout: pricing says what a partner receives above the 85/15 cards, and names the costs beside the 15%", () => {
+  const words = text("/pricing");
+  has("/pricing", PAYOUT);
+  assert.ok(words.indexOf(PAYOUT) < words.indexOf("Starter Partner"));
+  for (const plan of ["Licensing for individuals", "Rights-Holder Licensing"]) assert.ok(textOf(cardOf("/pricing", plan)).includes(COSTS_OUT), plan);
+  assert.ok(answer("/pricing", "What does licensing cost for individual creatives?").includes(`licensing costs only Credtent's 15% on deals it makes. ${COSTS_OUT}`));
+  assert.ok(answer("/pricing", "How much does Credtent cost?").includes(`priced per deal. ${payoutFor("content partners and rights holders")} Creatives can opt out for free.`));
+  assert.ok(answer("/pricing", "How much does Credtent cost for content partners?").startsWith(`${payoutFor("the rights holder", "receives", " for Starter Partners")} The Organization License keeps the same standard 85/15 split;`));
+  // Wording EB approved earlier stands word for word.
+  assert.equal(words.split("licensing costs only Credtent's 15% on deals it makes.").length - 1, 3);
+  assert.equal(words.split("15% of licenses Credtent makes").length - 1, 2);
+});
+
 test("pricing: jump links under the headline reach a section on the page", () => {
   const html = mainOf("/pricing");
   const top = html.slice(0, html.indexOf("<section"));

@@ -558,7 +558,7 @@ export function orgPages(images) {
         <ul><li>a flat fee for a defined collection</li><li>a per-work or per-unit rate</li><li>a revenue share between seller and rights holders</li><li>usage-based fees tied to how often content is accessed</li></ul>
         <p>The price depends on exclusivity, quality, documentation, the rights layers involved, and the license term.</p>
         <p>Credtent does not publish a rate card for AI companies.</p>
-        <p class="note">Under its standard terms, Credtent routes 85% of each licensing deal to the rights holders and data providers whose content was licensed and keeps 15% for the platform, legal work, compliance tools, and operations. The Terms of Service list the costs and taxes deducted before payment.</p>
+        <p class="note">Under Credtent's standard 85/15 terms, rights holders and data providers receive what Credtent receives for a license of their content, minus Credtent's 15% platform fee, minus third-party transaction costs. The Terms of Service list every deduction.</p>
         <p>Usage-based pricing appears in access and grounding programs. Cloudflare's pay per crawl, which its own page describes as a private beta feature of AI Crawl Control, lets publishers charge AI crawlers for access.</p>
         <h2>What records do developers need?</h2>
         <ul>
@@ -587,7 +587,7 @@ export function orgPages(images) {
           <li>Licensing for individuals: Credtent's 15% on licenses it makes.</li>
           <li>Rights-Holder Licensing, for publishers and others who represent many creatives: the same 15%.</li>
         </ul>
-        <p class="note">A paid licensing plan for everyone is planned for 2027. Anyone who starts paying for auditing by January 31, 2027 will not pay it for as long as they keep paying the auditing fee. Until then, licensing costs only Credtent's 15% on deals it makes.</p>
+        <p class="note">A paid licensing plan for everyone is planned for 2027. Anyone who starts paying for auditing by January 31, 2027 will not pay it for as long as they keep paying the auditing fee. Until then, licensing costs only Credtent's 15% on deals it makes. Third-party transaction costs come out of a license payment.</p>
         <div class="btn-row"><a class="btn btn-ghost" href="https://credtent.com/pricing">See full pricing</a></div>
         <p>A work registered for opt-out can be made licensable later, with no retroactive fees. Moving a licensable work back to opt-out takes written notice, and under the Standard Corpus addendum it takes effect 120 days after Credtent receives the notice.</p>
       </div></section>`
