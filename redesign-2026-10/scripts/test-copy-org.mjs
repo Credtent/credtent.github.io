@@ -234,6 +234,12 @@ test("payout: every built page and text file words the formula in the approved f
   assert.ok(seen > 0, "no page carries the formula");
 });
 
+test("payout: no built page or text file says what the fee covers (cut by EB 2026-12-29)", () => {
+  for (const site of ["com", "org"]) for (const f of files(path.join(OUT, site))) {
+    assert.doesNotMatch(decode(fs.readFileSync(f, "utf8")).replace(/\s+/g, " "), /\bfee covers the platform\b/i, path.relative(OUT, f));
+  }
+});
+
 test("company map: links show site names, each one distinct and kept on one line", () => {
   const { main } = page("com", "guides/ai-training-data-licensing-companies");
   const tables = main.match(/<table\b[\s\S]*?<\/table>/g).join("\n");

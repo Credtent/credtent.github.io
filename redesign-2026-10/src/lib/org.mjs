@@ -558,7 +558,7 @@ export function orgPages(images) {
         <ul><li>a flat fee for a defined collection</li><li>a per-work or per-unit rate</li><li>a revenue share between seller and rights holders</li><li>usage-based fees tied to how often content is accessed</li></ul>
         <p>The price depends on exclusivity, quality, documentation, the rights layers involved, and the license term.</p>
         <p>Credtent does not publish a rate card for AI companies.</p>
-        <p class="note">Under Credtent's standard 85/15 terms, rights holders and data providers receive what Credtent receives for a license of their content, minus Credtent's 15% platform fee, minus third-party transaction costs. The Terms of Service list every deduction. The fee covers the platform, legal work, compliance tools, and operations.</p>
+        <p class="note">Under Credtent's standard 85/15 terms, rights holders and data providers receive what Credtent receives for a license of their content, minus Credtent's 15% platform fee, minus third-party transaction costs. The Terms of Service list every deduction.</p>
         <p>Usage-based pricing appears in access and grounding programs. Cloudflare's pay per crawl, which its own page describes as a private beta feature of AI Crawl Control, lets publishers charge AI crawlers for access.</p>
         <h2>What records do developers need?</h2>
         <ul>
